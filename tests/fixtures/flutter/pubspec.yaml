@@ -1,0 +1,7 @@
+name: sample_scanner
+version: 1.8.0+12
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+flutter:
+  uses-material-design: true

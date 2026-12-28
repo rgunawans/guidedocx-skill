@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "roles": [
+    {
+      "name": "Superadmin",
+      "sources": [
+        {
+          "file": "src/Event.Web/Components/Layout/NavMenu.razor",
+          "line_start": 4
+        }
+      ]
+    },
+    {
+      "name": "Operator",
+      "sources": [
+        {
+          "file": "src/Event.Web/Components/Layout/NavMenu.razor",
+          "line_start": 4
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "feature_id": "FEATURE-001",
+      "permissions": [
+        {
+          "role": "Superadmin",
+          "menu": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "STATIC",
+            "sources": [
+              {
+                "file": "src/Event.Web/Components/Layout/NavMenu.razor",
+                "line_start": 4,
+                "level": "menu"
+              }
+            ]
+          },
+          "page": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "STATIC",
+            "sources": [
+              {
+                "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor",
+                "line_start": 2,
+                "level": "page"
+              }
+            ]
+          },
+          "operations": {
+            "view": {
+              "status": "CONFIRMED_ALLOW",
+              "basis": "STATIC",
+              "sources": [
+                {
+                  "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor",
+                  "line_start": 2,
+                  "level": "page"
+                }
+              ]
+            },
+            "delete": {
+              "status": "NEEDS_VERIFICATION"
+            }
+          },
+          "data": {
+            "status": "CONDITIONAL",
+            "condition": "hanya peserta dari organisasi pengguna itu sendiri",
+            "basis": "STATIC",
+            "sources": [
+              {
+                "file": "src/Event.Application/ParticipantService.cs",
+                "line_start": 16,
+                "level": "data"
+              }
+            ]
+          }
+        },
+        {
+          "role": "Operator",
+          "menu": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "STATIC",
+            "sources": [
+              {
+                "file": "src/Event.Web/Components/Layout/NavMenu.razor",
+                "line_start": 4,
+                "level": "menu"
+              }
+            ]
+          },
+          "page": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "STATIC",
+            "sources": [
+              {
+                "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor",
+                "line_start": 2,
+                "level": "page"
+              }
+            ]
+          },
+          "operations": {
+            "view": {
+              "status": "CONFIRMED_ALLOW",
+              "basis": "STATIC",
+              "sources": [
+                {
+                  "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor",
+                  "line_start": 2,
+                  "level": "page"
+                }
+              ]
+            },
+            "delete": {
+              "status": "NOT_IDENTIFIED"
+            }
+          },
+          "data": {
+            "status": "CONDITIONAL",
+            "condition": "hanya peserta dari organisasi pengguna itu sendiri",
+            "basis": "STATIC",
+            "sources": [
+              {
+                "file": "src/Event.Application/ParticipantService.cs",
+                "line_start": 16,
+                "level": "data"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

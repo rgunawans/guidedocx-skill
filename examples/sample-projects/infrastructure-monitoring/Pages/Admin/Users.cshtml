@@ -1,0 +1,43 @@
+@page
+@inject MonitorStore Store
+@{ ViewData["Title"] = "Users"; }
+@functions {
+    public IActionResult OnPost(string name)
+    {
+        if (Store.Accounts.FirstOrDefault(a => a.Name == name) is not { } account)
+            return NotFound();
+        if (account.Name == User.Identity?.Name)
+        {
+            TempData["Message"] = "You cannot deactivate your own account.";
+            return RedirectToPage();
+        }
+        account.Active = !account.Active;
+        TempData["Message"] = account.Active ? "The account was activated." : "The account was deactivated.";
+        return RedirectToPage();
+    }
+}
+<table>
+    <thead><tr><th>User Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var account in Store.Accounts)
+    {
+        <tr>
+            <td>@account.Name</td>
+            <td>@account.Role</td>
+            <td>@(account.Active ? "Active" : "Inactive")</td>
+            <td>
+                <form method="post" asp-route-name="@account.Name">
+                    @if (account.Active)
+                    {
+                        <button type="submit">Deactivate</button>
+                    }
+                    else
+                    {
+                        <button type="submit">Activate</button>
+                    }
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

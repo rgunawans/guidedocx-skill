@@ -1,0 +1,13 @@
+# Settings for GuideDOCX. All of them are optional; see references/configuration-guide.md in the skill.
+project:
+  documentation_language: English
+
+documentation:
+  include_admin_guide: true
+  include_deployment_guide: true
+  theme: slate-and-steel
+
+screenshots:
+  viewport:
+    width: 1280
+    height: 600

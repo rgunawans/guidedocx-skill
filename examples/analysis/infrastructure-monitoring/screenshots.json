@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "screenshots": [
+    {
+      "id": "SCREEN-001",
+      "feature_id": "FEATURE-001",
+      "title": "Sign-in page",
+      "filename": "01-sign-in.png",
+      "route": "/Login",
+      "final_url": "http://127.0.0.1:5187/Login?ReturnUrl=%2F",
+      "captured_at": "2026-12-28T18:35:38",
+      "viewport": {
+        "width": 1280,
+        "height": 600
+      },
+      "capture_method": "Browser Automation (Playwright, Chrome)",
+      "environment": "isolated copy",
+      "authentication": "none",
+      "data": "synthetic",
+      "expected_text": [
+        "User Name",
+        "Password"
+      ],
+      "visual_review": {
+        "result": "OK"
+      }
+    },
+    {
+      "id": "SCREEN-002",
+      "feature_id": "FEATURE-002",
+      "title": "Dashboard",
+      "filename": "02-dashboard.png",
+      "route": "/",
+      "final_url": "http://127.0.0.1:5187/",
+      "captured_at": "2026-12-28T18:35:38",
+      "viewport": {
+        "width": 1280,
+        "height": 600
+      },
+      "capture_method": "Browser Automation (Playwright, Chrome)",
+      "environment": "isolated copy",
+      "authentication": "seeded demo user",
+      "data": "synthetic",
+      "expected_text": [
+        "Servers online",
+        "Open alerts"
+      ],
+      "visual_review": {
+        "result": "OK"
+      }
+    },
+    {
+      "id": "SCREEN-003",
+      "feature_id": "FEATURE-003",
+      "title": "Add Server form",
+      "filename": "03-add-server.png",
+      "route": "/Servers/Create",
+      "final_url": "http://127.0.0.1:5187/Servers/Create",
+      "captured_at": "2026-12-28T18:35:40",
+      "viewport": {
+        "width": 1280,
+        "height": 600
+      },
+      "capture_method": "Browser Automation (Playwright, Chrome)",
+      "environment": "isolated copy",
+      "authentication": "seeded demo user",
+      "data": "synthetic",
+      "expected_text": [
+        "Save Server",
+        "Server Name"
+      ],
+      "visual_review": {
+        "result": "OK"
+      }
+    },
+    {
+      "id": "SCREEN-004",
+      "feature_id": "FEATURE-004",
+      "title": "Alerts",
+      "filename": "04-alerts.png",
+      "route": "/Alerts",
+      "final_url": "http://127.0.0.1:5187/Alerts",
+      "captured_at": "2026-12-28T18:35:40",
+      "viewport": {
+        "width": 1280,
+        "height": 600
+      },
+      "capture_method": "Browser Automation (Playwright, Chrome)",
+      "environment": "isolated copy",
+      "authentication": "seeded demo user",
+      "data": "synthetic",
+      "expected_text": [
+        "Acknowledge"
+      ],
+      "visual_review": {
+        "result": "OK"
+      }
+    },
+    {
+      "id": "SCREEN-005",
+      "feature_id": "FEATURE-005",
+      "title": "Users",
+      "filename": "05-users.png",
+      "route": "/Admin/Users",
+      "final_url": "http://127.0.0.1:5187/Admin/Users",
+      "captured_at": "2026-12-28T18:35:41",
+      "viewport": {
+        "width": 1280,
+        "height": 600
+      },
+      "capture_method": "Browser Automation (Playwright, Chrome)",
+      "environment": "isolated copy",
+      "authentication": "seeded demo user",
+      "data": "synthetic",
+      "expected_text": [
+        "Deactivate",
+        "Administrator"
+      ],
+      "visual_review": {
+        "result": "OK"
+      }
+    },
+    {
+      "id": "SCREEN-006",
+      "feature_id": "FEATURE-006",
+      "title": "Settings",
+      "filename": "06-settings.png",
+      "route": "/Admin/Settings",
+      "final_url": "http://127.0.0.1:5187/Admin/Settings",
+      "captured_at": "2026-12-28T18:35:43",
+      "viewport": {
+        "width": 1280,
+        "height": 600
+      },
+      "capture_method": "Browser Automation (Playwright, Chrome)",
+      "environment": "isolated copy",
+      "authentication": "seeded demo user",
+      "data": "synthetic",
+      "expected_text": [
+        "Save Settings"
+      ],
+      "visual_review": {
+        "result": "OK"
+      }
+    }
+  ]
+}

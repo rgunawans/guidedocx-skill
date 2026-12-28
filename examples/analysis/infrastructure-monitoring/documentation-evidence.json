@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "features": [
+    {
+      "id": "FEATURE-001",
+      "name": "Sign In",
+      "description": "Sign in with a user name and password",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Pages/Login.cshtml"
+        },
+        {
+          "file": "Data/MonitorStore.cs",
+          "symbol": "SignIn",
+          "line_start": 49,
+          "line_end": 50
+        }
+      ],
+      "routes": [
+        "/Login"
+      ],
+      "ui_elements": [
+        {
+          "label": "User Name",
+          "type": "field",
+          "file": "Pages/Login.cshtml"
+        },
+        {
+          "label": "Password",
+          "type": "field",
+          "file": "Pages/Login.cshtml"
+        },
+        {
+          "label": "Sign In",
+          "type": "button",
+          "file": "Pages/Login.cshtml"
+        }
+      ],
+      "messages": [
+        {
+          "message": "The user name or password is incorrect.",
+          "file": "Pages/Login.cshtml"
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "Every page opened the sign-in page until a user signed in"
+        },
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "A wrong password and a deactivated account both showed the same message"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "FEATURE-002",
+      "name": "Dashboard",
+      "description": "Number of servers and open alerts",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Pages/Index.cshtml"
+        }
+      ],
+      "routes": [
+        "/"
+      ],
+      "navigation": [
+        "Dashboard"
+      ],
+      "ui_elements": [
+        {
+          "label": "Servers online",
+          "type": "text",
+          "file": "Pages/Index.cshtml"
+        },
+        {
+          "label": "Servers offline",
+          "type": "text",
+          "file": "Pages/Index.cshtml"
+        },
+        {
+          "label": "Open alerts",
+          "type": "text",
+          "file": "Pages/Index.cshtml"
+        }
+      ],
+      "permissions": [
+        {
+          "level": "page",
+          "file": "Program.cs",
+          "line_start": 10
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "The three counters matched the test data"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "FEATURE-003",
+      "name": "Add a Server",
+      "description": "List servers and add one",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Pages/Servers/Index.cshtml"
+        },
+        {
+          "file": "Pages/Servers/Create.cshtml"
+        },
+        {
+          "file": "Pages/Servers/Create.cshtml.cs",
+          "symbol": "OnPost",
+          "line_start": 10,
+          "line_end": 19
+        }
+      ],
+      "routes": [
+        "/Servers",
+        "/Servers/Create"
+      ],
+      "navigation": [
+        "Servers"
+      ],
+      "ui_elements": [
+        {
+          "label": "Add Server",
+          "type": "button",
+          "file": "Pages/Servers/Index.cshtml"
+        },
+        {
+          "label": "Status",
+          "type": "column",
+          "file": "Pages/Servers/Index.cshtml"
+        },
+        {
+          "label": "Save Server",
+          "type": "button",
+          "file": "Pages/Servers/Create.cshtml"
+        },
+        {
+          "label": "Cancel",
+          "type": "link",
+          "file": "Pages/Servers/Create.cshtml"
+        },
+        {
+          "label": "Server Name",
+          "type": "field",
+          "file": "Data/MonitorStore.cs"
+        },
+        {
+          "label": "Address",
+          "type": "field",
+          "file": "Data/MonitorStore.cs"
+        },
+        {
+          "label": "Waiting",
+          "type": "text",
+          "file": "Data/MonitorStore.cs"
+        }
+      ],
+      "validations": [
+        {
+          "message": "Server name is required.",
+          "side": "shared",
+          "file": "Data/MonitorStore.cs"
+        },
+        {
+          "message": "Address is required.",
+          "side": "shared",
+          "file": "Data/MonitorStore.cs"
+        },
+        {
+          "message": "This server name is already in use.",
+          "side": "server",
+          "file": "Pages/Servers/Create.cshtml.cs"
+        }
+      ],
+      "messages": [
+        {
+          "message": "The server was added.",
+          "file": "Pages/Servers/Create.cshtml.cs"
+        }
+      ],
+      "permissions": [
+        {
+          "level": "page",
+          "file": "Program.cs",
+          "line_start": 10
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "An operator added web-03; the list opened with the confirmation message"
+        },
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "Empty fields and a name in use were refused"
+        }
+      ],
+      "gaps": [
+        "What moves a new server from Waiting to Online is not in this repository"
+      ]
+    },
+    {
+      "id": "FEATURE-004",
+      "name": "Acknowledge an Alert",
+      "description": "Mark an alert as seen",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Pages/Alerts/Index.cshtml"
+        }
+      ],
+      "routes": [
+        "/Alerts"
+      ],
+      "navigation": [
+        "Alerts"
+      ],
+      "ui_elements": [
+        {
+          "label": "Acknowledge",
+          "type": "button",
+          "file": "Pages/Alerts/Index.cshtml"
+        },
+        {
+          "label": "Acknowledged",
+          "type": "text",
+          "file": "Pages/Alerts/Index.cshtml"
+        }
+      ],
+      "messages": [
+        {
+          "message": "The alert was acknowledged.",
+          "file": "Pages/Alerts/Index.cshtml"
+        }
+      ],
+      "permissions": [
+        {
+          "level": "page",
+          "file": "Program.cs",
+          "line_start": 10
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "The button was replaced by the text Acknowledged"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "FEATURE-005",
+      "name": "Activate and Deactivate Accounts",
+      "description": "Block or restore the sign-in of an account",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Pages/Admin/Users.cshtml"
+        }
+      ],
+      "routes": [
+        "/Admin/Users"
+      ],
+      "navigation": [
+        "Users"
+      ],
+      "ui_elements": [
+        {
+          "label": "Deactivate",
+          "type": "button",
+          "file": "Pages/Admin/Users.cshtml"
+        },
+        {
+          "label": "Activate",
+          "type": "button",
+          "file": "Pages/Admin/Users.cshtml"
+        },
+        {
+          "label": "Active",
+          "type": "text",
+          "file": "Pages/Admin/Users.cshtml"
+        },
+        {
+          "label": "Inactive",
+          "type": "text",
+          "file": "Pages/Admin/Users.cshtml"
+        }
+      ],
+      "messages": [
+        {
+          "message": "You cannot deactivate your own account.",
+          "file": "Pages/Admin/Users.cshtml"
+        },
+        {
+          "message": "The account was activated.",
+          "file": "Pages/Admin/Users.cshtml"
+        },
+        {
+          "message": "The account was deactivated.",
+          "file": "Pages/Admin/Users.cshtml"
+        }
+      ],
+      "permissions": [
+        {
+          "level": "page",
+          "file": "Program.cs",
+          "line_start": 12
+        },
+        {
+          "level": "menu",
+          "file": "Pages/Shared/_Layout.cshtml",
+          "line_start": 18
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "After deactivation the operator could not sign in; after activation the status was Active again"
+        },
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "An operator who opened the address was sent to the sign-in page"
+        }
+      ],
+      "gaps": [
+        "The application has no page to create an account or to change a role"
+      ]
+    },
+    {
+      "id": "FEATURE-006",
+      "name": "Check Interval",
+      "description": "Seconds between two server checks",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Pages/Admin/Settings.cshtml"
+        }
+      ],
+      "routes": [
+        "/Admin/Settings"
+      ],
+      "navigation": [
+        "Settings"
+      ],
+      "ui_elements": [
+        {
+          "label": "Check Interval (seconds)",
+          "type": "field",
+          "file": "Pages/Admin/Settings.cshtml"
+        },
+        {
+          "label": "Save Settings",
+          "type": "button",
+          "file": "Pages/Admin/Settings.cshtml"
+        }
+      ],
+      "messages": [
+        {
+          "message": "Enter a check interval from 10 to 3600 seconds.",
+          "file": "Pages/Admin/Settings.cshtml"
+        },
+        {
+          "message": "The settings were saved.",
+          "file": "Pages/Admin/Settings.cshtml"
+        }
+      ],
+      "permissions": [
+        {
+          "level": "page",
+          "file": "Program.cs",
+          "line_start": 12
+        },
+        {
+          "level": "menu",
+          "file": "Pages/Shared/_Layout.cshtml",
+          "line_start": 18
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "5 was refused, 120 was saved"
+        }
+      ],
+      "gaps": []
+    }
+  ]
+}

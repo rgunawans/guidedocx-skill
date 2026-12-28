@@ -1,0 +1,12 @@
+@page
+@model CreateModel
+@{ ViewData["Title"] = "Add Server"; }
+<form method="post">
+    <label asp-for="Server.Name"></label>
+    <input asp-for="Server.Name" />
+    <span asp-validation-for="Server.Name"></span>
+    <label asp-for="Server.Address"></label>
+    <input asp-for="Server.Address" />
+    <span asp-validation-for="Server.Address"></span>
+    <div><button type="submit">Save Server</button> <a asp-page="/Servers/Index">Cancel</a></div>
+</form>

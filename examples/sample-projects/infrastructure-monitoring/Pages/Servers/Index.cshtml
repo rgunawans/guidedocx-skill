@@ -1,0 +1,13 @@
+@page
+@inject MonitorStore Store
+@{ ViewData["Title"] = "Servers"; }
+<a class="button" asp-page="/Servers/Create">Add Server</a>
+<table>
+    <thead><tr><th>Server Name</th><th>Address</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var server in Store.Servers)
+    {
+        <tr><td>@server.Name</td><td>@server.Address</td><td>@server.Status</td></tr>
+    }
+    </tbody>
+</table>

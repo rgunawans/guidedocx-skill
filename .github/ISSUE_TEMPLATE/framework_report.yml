@@ -1,0 +1,29 @@
+name: Framework compatibility
+description: "How well a framework or an agent works"
+title: "[Compatibility] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Do not paste source code, documents, or data of your company, and no passwords or tokens.
+  - type: input
+    id: framework
+    attributes:
+      label: "Framework or agent, with its version"
+      placeholder: "Angular 21"
+    validations:
+      required: true
+  - type: textarea
+    id: found
+    attributes:
+      label: "What was found, what was missed or wrong?"
+      description: "The line that starts with 'Found:' in the output of inspect_project.py is useful. Pages, menus, labels, roles?"
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: "Example"
+      description: "An invented file that is written the same way as the one that was missed."
+    validations:
+      required: true

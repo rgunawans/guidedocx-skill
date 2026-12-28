@@ -1,0 +1,29 @@
+name: Feature request
+description: "Something GuideDOCX should do"
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Do not paste source code, documents, or data of your company, and no passwords or tokens.
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Which problem do you have?"
+      description: "Describe the situation before the solution."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "What should happen?"
+      description: "An example of the request and of the result helps most."
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: "What do you do today?"
+      description: "Leave it empty if there is no way around it."
+    validations:
+      required: false

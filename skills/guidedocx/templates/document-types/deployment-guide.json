@@ -1,0 +1,114 @@
+{
+  "filename": "DEPLOYMENT_GUIDE.docx",
+  "title": {
+    "en": "Deployment Guide",
+    "id": "Panduan Deployment"
+  },
+  "header": {
+    "en": "DEPLOYMENT GUIDE",
+    "id": "PANDUAN DEPLOYMENT"
+  },
+  "audience": "Developers, DevOps engineers, and infrastructure administrators",
+  "writing": "Technical language. Commands, ports, paths, and setting names exactly as in the repository.",
+  "chapters": [
+    {
+      "type": "architecture",
+      "required": false,
+      "title": {
+        "en": "Architecture Overview",
+        "id": "Ikhtisar Arsitektur"
+      },
+      "use": "Parts of the application and how they connect"
+    },
+    {
+      "type": "prerequisites",
+      "required": true,
+      "title": {
+        "en": "Prerequisites",
+        "id": "Prasyarat"
+      },
+      "use": "Runtime, SDK, and services with their versions"
+    },
+    {
+      "type": "configuration",
+      "required": true,
+      "title": {
+        "en": "Environment Configuration",
+        "id": "Konfigurasi Environment"
+      },
+      "use": "Setting names and what they do, never secret values"
+    },
+    {
+      "type": "database",
+      "required": false,
+      "title": {
+        "en": "Database",
+        "id": "Database"
+      },
+      "use": "Database engine and migrations"
+    },
+    {
+      "type": "installation",
+      "required": true,
+      "title": {
+        "en": "Installation and Deployment",
+        "id": "Instalasi dan Deployment"
+      },
+      "use": "Only the hosting method that the repository shows or the owner supplied"
+    },
+    {
+      "type": "https",
+      "required": false,
+      "title": {
+        "en": "HTTPS",
+        "id": "HTTPS"
+      },
+      "use": "Certificates and redirects"
+    },
+    {
+      "type": "logging",
+      "required": false,
+      "title": {
+        "en": "Logging and Monitoring",
+        "id": "Logging dan Monitoring"
+      },
+      "use": "Log targets and health checks"
+    },
+    {
+      "type": "backup",
+      "required": true,
+      "title": {
+        "en": "Backup and Recovery",
+        "id": "Backup dan Pemulihan"
+      },
+      "use": "What to back up and how to restore it"
+    },
+    {
+      "type": "rollback",
+      "required": true,
+      "title": {
+        "en": "Rollback",
+        "id": "Rollback"
+      },
+      "use": "How to return to the previous version"
+    },
+    {
+      "type": "troubleshooting",
+      "required": false,
+      "title": {
+        "en": "Troubleshooting",
+        "id": "Pemecahan Masalah"
+      },
+      "use": "Startup errors that the source defines"
+    },
+    {
+      "type": "support",
+      "required": false,
+      "title": {
+        "en": "Support",
+        "id": "Bantuan"
+      },
+      "use": "Contact details that the user supplied"
+    }
+  ]
+}

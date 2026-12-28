@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "document": {
+    "application_name": "Sample Infrastructure Monitor",
+    "application_version": "1.4.0",
+    "title": "Administrator Guide",
+    "revision": "1.0",
+    "date": "28 December 2026",
+    "language": "English",
+    "theme": "Slate & Steel",
+    "tagline": "Accounts and settings",
+    "roles": [
+      "Administrator"
+    ],
+    "history": [
+      {
+        "revision": "1.0",
+        "date": "28 December 2026",
+        "application_version": "1.4.0",
+        "summary": "First edition",
+        "author": "Documentation team"
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "title": "Administration Overview",
+      "type": "introduction",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Administrators have two more menu items than operators: **Users** and **Settings**. For sign-in, servers, and alerts, see the User Guide."
+        },
+        {
+          "type": "note",
+          "text": "[NEEDS TEAM VERIFICATION] The application has no page to create an account, to change a role, or to reset a password. Ask the development team how these are done."
+        }
+      ]
+    },
+    {
+      "title": "Accounts",
+      "type": "features",
+      "features": [
+        {
+          "feature_id": "FEATURE-005",
+          "purpose": "Stop an account from signing in, or allow it again.",
+          "access": "Administrator",
+          "how_to_open": "Select **Users** in the menu.",
+          "steps": [
+            "Find the account by its user name.",
+            "Click **Deactivate** to block it, or **Activate** to restore it."
+          ],
+          "expected_result": "The status changes to **Inactive** or **Active**. An inactive account can no longer sign in.",
+          "messages": [
+            {
+              "text": "The account was deactivated.",
+              "meaning": "The next sign-in of this account is refused."
+            },
+            {
+              "text": "The account was activated.",
+              "meaning": "The account can sign in again."
+            },
+            {
+              "text": "You cannot deactivate your own account.",
+              "meaning": "Ask another administrator."
+            }
+          ],
+          "screenshots": [
+            "SCREEN-005"
+          ],
+          "notes": [
+            "[NEEDS TEAM VERIFICATION] It was not tested whether a session that is already open ends when the account is deactivated."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Settings",
+      "type": "features",
+      "features": [
+        {
+          "feature_id": "FEATURE-006",
+          "purpose": "Set the time between two checks of the servers.",
+          "access": "Administrator",
+          "how_to_open": "Select **Settings** in the menu.",
+          "steps": [
+            "Enter the **Check Interval (seconds)**, from 10 to 3600.",
+            "Click **Save Settings**."
+          ],
+          "expected_result": "The new value stays in the field.",
+          "messages": [
+            {
+              "text": "The settings were saved.",
+              "meaning": "The new interval is stored."
+            },
+            {
+              "text": "Enter a check interval from 10 to 3600 seconds.",
+              "meaning": "The value was too low or too high and was not saved."
+            }
+          ],
+          "screenshots": [
+            "SCREEN-006"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Roles and Permissions",
+      "type": "roles",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "The table covers the administration pages. All other pages are open to every signed-in user."
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}

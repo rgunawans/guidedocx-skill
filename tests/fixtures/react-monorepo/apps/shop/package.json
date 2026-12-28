@@ -1,0 +1,6 @@
+{
+  "name": "sample-shop",
+  "version": "3.1.0",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": { "react": "^19.0.0", "react-router-dom": "^7.0.0", "@sample/ui": "workspace:*" }
+}

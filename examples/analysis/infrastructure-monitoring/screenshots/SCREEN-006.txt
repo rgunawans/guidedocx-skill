@@ -1,0 +1,10 @@
+Sample Infrastructure Monitor
+Dashboard
+Servers
+Alerts
+Users
+Settings
+admin
+Settings
+Check Interval (seconds)
+Save Settings

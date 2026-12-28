@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "document": {
+    "application_name": "Sample Infrastructure Monitor",
+    "application_version": "1.4.0",
+    "title": "User Guide",
+    "revision": "1.0",
+    "date": "28 December 2026",
+    "language": "English",
+    "theme": "Slate & Steel",
+    "tagline": "Servers and alerts for operators",
+    "roles": [
+      "Operator",
+      "Administrator"
+    ],
+    "history": [
+      {
+        "revision": "1.0",
+        "date": "28 December 2026",
+        "application_version": "1.4.0",
+        "summary": "First edition",
+        "author": "Documentation team"
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "title": "Introduction",
+      "type": "introduction",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Sample Infrastructure Monitor lists servers with their status and shows alerts that need attention. This guide covers the pages that every signed-in user can open."
+        }
+      ]
+    },
+    {
+      "title": "Getting Started",
+      "type": "getting_started",
+      "features": [
+        {
+          "feature_id": "FEATURE-001",
+          "purpose": "Open the application with your own account.",
+          "how_to_open": "Open the address of the application. Without a sign-in, every page leads to **Sign In**.",
+          "steps": [
+            "Enter your **User Name**.",
+            "Enter your **Password**.",
+            "Click **Sign In**."
+          ],
+          "expected_result": "The page you asked for opens, by default **Dashboard**.",
+          "messages": [
+            {
+              "text": "The user name or password is incorrect.",
+              "meaning": "Check both entries. A deactivated account shows the same message: ask your administrator."
+            }
+          ],
+          "screenshots": [
+            "SCREEN-001"
+          ]
+        },
+        {
+          "feature_id": "FEATURE-002",
+          "purpose": "See how many servers and alerts need attention.",
+          "how_to_open": "Select **Dashboard** in the menu.",
+          "steps": [
+            "Read **Servers online** and **Servers offline**.",
+            "Read **Open alerts**. Alerts that someone acknowledged are not counted."
+          ],
+          "screenshots": [
+            "SCREEN-002"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Servers",
+      "type": "features",
+      "features": [
+        {
+          "feature_id": "FEATURE-003",
+          "purpose": "Add a server to the list.",
+          "access": "Every signed-in user",
+          "how_to_open": "Select **Servers** in the menu, then click **Add Server**.",
+          "steps": [
+            "Enter the **Server Name**. Each name can be used once.",
+            "Enter the **Address**.",
+            "Click **Save Server**, or **Cancel** to return without saving."
+          ],
+          "expected_result": "The list opens and shows the new server with the status **Waiting**.",
+          "messages": [
+            {
+              "text": "The server was added.",
+              "meaning": "The entry was saved."
+            },
+            {
+              "text": "Server name is required.",
+              "meaning": "Enter a name, then save again."
+            },
+            {
+              "text": "Address is required.",
+              "meaning": "Enter an address, then save again."
+            },
+            {
+              "text": "This server name is already in use.",
+              "meaning": "Choose another name."
+            }
+          ],
+          "screenshots": [
+            "SCREEN-003"
+          ],
+          "notes": [
+            "[NEEDS TEAM VERIFICATION] The source does not show when the status of a new server changes."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Alerts",
+      "type": "features",
+      "features": [
+        {
+          "feature_id": "FEATURE-004",
+          "purpose": "Show colleagues that an alert was seen.",
+          "access": "Every signed-in user",
+          "how_to_open": "Select **Alerts** in the menu.",
+          "steps": [
+            "Find the alert in the list.",
+            "Click **Acknowledge** in its row."
+          ],
+          "expected_result": "The row shows **Acknowledged** in place of the button.",
+          "messages": [
+            {
+              "text": "The alert was acknowledged.",
+              "meaning": "The alert no longer counts as open."
+            }
+          ],
+          "screenshots": [
+            "SCREEN-004"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Troubleshooting",
+      "type": "troubleshooting",
+      "body": [
+        {
+          "type": "table",
+          "header": [
+            "Situation",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "You are asked to sign in again after you opened an address.",
+              "The page is for administrators. Select another page in the menu, or ask your administrator."
+            ],
+            [
+              "The menu does not show **Users** or **Settings**.",
+              "These items appear only for the role Administrator."
+            ],
+            [
+              "An alert is still in the list after you acknowledged it.",
+              "The list keeps every alert. Only the counter **Open alerts** goes down."
+            ]
+          ],
+          "widths": [
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}

@@ -1,0 +1,31 @@
+@page
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@inject MonitorStore Store
+@{ ViewData["Title"] = "Sign In"; }
+@functions {
+    public string? Error { get; set; }
+
+    public async Task<IActionResult> OnPostAsync(string? userName, string? password, string? returnUrl)
+    {
+        if (Store.SignIn(userName, password) is not { } account)
+        {
+            Error = "The user name or password is incorrect.";
+            return Page();
+        }
+        var identity = new ClaimsIdentity([new(ClaimTypes.Name, account.Name), new(ClaimTypes.Role, account.Role)], "Cookies");
+        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+        return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/");
+    }
+}
+<form method="post">
+    <label for="userName">User Name</label>
+    <input id="userName" name="userName" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+    @if (Error is not null)
+    {
+        <p class="field-validation-error" role="alert">@Error</p>
+    }
+    <div><button type="submit">Sign In</button></div>
+</form>

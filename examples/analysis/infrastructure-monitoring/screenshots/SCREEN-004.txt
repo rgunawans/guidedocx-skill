@@ -1,0 +1,12 @@
+Sample Infrastructure Monitor
+Dashboard
+Servers
+Alerts
+operator
+Alerts
+Server	Alert	Action
+db-01	No reply to the last three checks	
+Acknowledge
+
+web-02	Disk usage above 85%	
+Acknowledge

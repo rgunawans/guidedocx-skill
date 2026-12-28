@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "document": {
+    "application_name": "Sample Infrastructure Monitor",
+    "application_version": "1.4.0",
+    "title": "Deployment Guide",
+    "revision": "1.0",
+    "date": "28 December 2026",
+    "language": "English",
+    "theme": "Slate & Steel",
+    "tagline": "Container deployment",
+    "history": [
+      {
+        "revision": "1.0",
+        "date": "28 December 2026",
+        "application_version": "1.4.0",
+        "summary": "First edition",
+        "author": "Documentation team"
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "title": "Architecture Overview",
+      "type": "architecture",
+      "evidence": [
+        "DEPLOY-001"
+      ],
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "The application is a single ASP.NET Core process. It has no database: servers, alerts, accounts, and settings are kept in memory and are lost at every restart."
+        }
+      ]
+    },
+    {
+      "title": "Prerequisites",
+      "type": "prerequisites",
+      "evidence": [
+        "DEPLOY-002"
+      ],
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "The repository supports one hosting method, a container. The build needs a container engine and access to these images:"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Purpose",
+            "Image"
+          ],
+          "rows": [
+            [
+              "Build",
+              "`mcr.microsoft.com/dotnet/sdk:10.0`"
+            ],
+            [
+              "Run",
+              "`mcr.microsoft.com/dotnet/aspnet:10.0`"
+            ]
+          ],
+          "widths": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Environment Configuration",
+      "type": "configuration",
+      "evidence": [
+        "DEPLOY-003"
+      ],
+      "body": [
+        {
+          "type": "table",
+          "header": [
+            "Setting",
+            "Required",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "`MONITOR_DEMO_PASSWORD`",
+              "Yes",
+              "Password of the built-in accounts. Set it in the environment, never in a file of the repository."
+            ]
+          ],
+          "widths": [
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "type": "note",
+          "text": "Without this setting the application stops with the message `MONITOR_DEMO_PASSWORD is not set.`"
+        }
+      ]
+    },
+    {
+      "title": "Installation and Deployment",
+      "type": "installation",
+      "evidence": [
+        "DEPLOY-004"
+      ],
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Set the environment variable from the previous chapter, then build the image and start it in the root folder of the repository:"
+        },
+        {
+          "type": "code",
+          "lines": [
+            "docker build -t infrastructure-monitor .",
+            "docker run -p 8080:8080 -e MONITOR_DEMO_PASSWORD infrastructure-monitor"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The application listens on port 8080 of the container."
+        },
+        {
+          "type": "note",
+          "text": "These commands come from the repository. They were not run while this guide was written."
+        }
+      ]
+    },
+    {
+      "title": "HTTPS",
+      "type": "https",
+      "body": [
+        {
+          "type": "note",
+          "text": "[NEEDS TEAM VERIFICATION] The repository has no HTTPS configuration. Confirm where TLS ends, for example at a reverse proxy, before the application is reachable from outside."
+        }
+      ]
+    },
+    {
+      "title": "Logging and Monitoring",
+      "type": "logging",
+      "evidence": [
+        "DEPLOY-005",
+        "DEPLOY-006"
+      ],
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Request `/health` without signing in. A running instance answers `Healthy`."
+        },
+        {
+          "type": "paragraph",
+          "text": "The section `Logging` sets the level to `Information`, and to `Warning` for `Microsoft.AspNetCore`. The repository names no log file or log service."
+        }
+      ]
+    },
+    {
+      "title": "Backup and Recovery",
+      "type": "backup",
+      "evidence": [
+        "DEPLOY-007"
+      ],
+      "body": [
+        {
+          "type": "note",
+          "text": "[NEEDS TEAM VERIFICATION] There is no stored data to back up. Confirm whether a version with persistent storage is planned before you use the application for real monitoring."
+        }
+      ]
+    },
+    {
+      "title": "Rollback",
+      "type": "rollback",
+      "body": [
+        {
+          "type": "note",
+          "text": "[NEEDS TEAM VERIFICATION] The repository does not describe a rollback. Confirm how image versions are tagged and kept."
+        }
+      ]
+    }
+  ],
+  "excluded": []
+}

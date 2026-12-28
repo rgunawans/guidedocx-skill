@@ -1,0 +1,43 @@
+name: Bug report
+description: "An error, a crash, or a document that looks wrong"
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Do not paste source code, documents, or data of your company, and no passwords or tokens.
+  - type: textarea
+    id: happened
+    attributes:
+      label: "What happened?"
+      description: "Include the error message. For a layout problem, add a page image without real data."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What did you expect?"
+      description: "One or two sentences."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can it be repeated?"
+      description: "Your request to the agent, and the smallest example project that shows it."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "GuideDOCX version"
+      placeholder: "metadata.version in SKILL.md, or the commit"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "Agent, operating system, Python version"
+      placeholder: "Claude Code, Windows 11, Python 3.12"
+    validations:
+      required: true

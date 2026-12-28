@@ -1,0 +1,30 @@
+@page "/participants"
+@attribute [Authorize(Roles = "Superadmin,Operator")]
+@inject ParticipantService Service
+<PageTitle>Participants</PageTitle>
+<h1>Participants</h1>
+<MudTextField Label="Search by name" @bind-Value="keyword" />
+<MudButton Href="/participants/new">Add Participant</MudButton>
+<table>
+@foreach (var p in people)
+{
+    <tr>
+        <td>@p.Name</td>
+        <td>
+            @if (user.IsInRole("Superadmin"))
+            {
+                <button @onclick="@(() => Delete(p, "row"))">Delete</button>
+            }
+        </td>
+    </tr>
+}
+</table>
+<MudDialog><TitleContent>Delete participant?</TitleContent></MudDialog>
+@code {
+    private List<Participant> people = new();
+    private async Task Delete(Participant p, string from)
+    {
+        await Service.DeleteAsync(p.Id);
+        Snackbar.Add("Participant deleted");
+    }
+}

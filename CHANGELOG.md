@@ -4,9 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
-## [1.0.0-beta.1] - not released yet
+## [1.1.0] - 2026-12-28
 
-The first version with a number. Earlier commits on `main` had none.
+The first version with a number. The user guide generator that was on `main` before counts as 1.0; its requests and installation work as before.
 
 ### Added
 

@@ -4,7 +4,7 @@ GuideDOCX is an AI-powered software documentation skill that analyzes applicatio
 
 You ask your AI agent for a guide. The agent reads the source code, collects a source for every statement, and writes a Word document that your users, administrators, or operations team can read.
 
-> **Status: beta** (`1.0.0-beta.1`). See what was tested under [Compatibility](#compatibility) and what it cannot do under [Limitations](#limitations).
+> **Version 1.1.0.** See what was tested under [Compatibility](#compatibility) and what it cannot do under [Limitations](#limitations).
 
 | Cover and contents | Feature with screenshot | Deployment guide |
 |---|---|---|
@@ -128,7 +128,7 @@ For anything else, the agent reads the source without the help of the scanner.
 | Python 3.11 with only `python-docx` 1.1.0 | Tested | complete test suite |
 | Python 3.9 | Expected to work | syntax check only; part of the CI matrix |
 
-Tested on 28 December 2026 with version 1.0.0-beta.1.
+Tested on 28 December 2026 with version 1.1.0.
 
 ## Security Model
 

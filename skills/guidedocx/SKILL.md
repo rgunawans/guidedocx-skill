@@ -4,7 +4,7 @@ description: "Generate evidence-based software documentation in Microsoft Word f
 license: MIT
 compatibility: "Python 3.9+ and python-docx. Git for repositories under Git. Optional: Microsoft Word or LibreOffice, PyMuPDF or pdftoppm, Pillow."
 metadata:
-  version: "1.0.0-beta.1"
+  version: "1.1.0"
 ---
 
 # GuideDOCX

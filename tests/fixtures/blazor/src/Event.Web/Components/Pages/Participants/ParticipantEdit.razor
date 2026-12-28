@@ -1,0 +1,13 @@
+@page "/participants/new"
+@page "/participants/{Id:int}"
+@attribute [Authorize(Roles = "Superadmin,Operator")]
+<h1>@(Id == 0 ? "New Participant" : "Edit Participant")</h1>
+<EditForm Model="participant" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <label for="name">Full Name</label>
+    <InputText id="name" @bind-Value="participant.Name" />
+    <label for="email">Email Address</label>
+    <InputText id="email" @bind-Value="participant.Email" />
+    <button type="submit">@if (saving) { <span class="spinner"></span> } Save Participant</button>
+    <button type="button">@Localizer["Cancel"]</button>
+</EditForm>

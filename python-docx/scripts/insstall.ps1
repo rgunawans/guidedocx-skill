@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $SkillName = "guidedocx"
-$SourceDir = Join-Path $PSScriptRoot "..\skills\$SkillName"
+$SourceDir = Join-Path $PSScriptRoot "..\..\skills\$SkillName"
 
 if (-not (Test-Path $SourceDir)) {
     Write-Error "Skill source directory not found at $SourceDir"

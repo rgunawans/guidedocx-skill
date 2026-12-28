@@ -1,0 +1,18 @@
+@* <NavLink href="old-page">Old Page</NavLink> *@
+<nav>
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All"><span class="icon"></span> Dashboard</NavLink>
+    <AuthorizeView Roles="Superadmin,Operator">
+        <Authorized>
+            <MudNavGroup Title="Event Data">
+                <MudNavLink Href="/participants">Participants</MudNavLink>
+                <MudNavGroup Title="Check-in">
+                    <MudNavLink Href="/check-in">QR Check-in</MudNavLink>
+                </MudNavGroup>
+            </MudNavGroup>
+        </Authorized>
+        <NotAuthorized><NavLink href="login">Sign In</NavLink></NotAuthorized>
+    </AuthorizeView>
+    <AuthorizeView Policy="CanExport"><NavLink href="reports">Reports</NavLink></AuthorizeView>
+    <a href="https://example.test/help">Help Center</a>
+    <NavLink href="feedback">Feedback</NavLink>
+</nav>

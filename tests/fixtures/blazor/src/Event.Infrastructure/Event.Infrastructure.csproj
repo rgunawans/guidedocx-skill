@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="..\Event.Domain\Event.Domain.csproj" /></ItemGroup>
+</Project>

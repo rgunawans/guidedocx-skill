@@ -1,0 +1,1 @@
+{ "name": "sample-admin", "scripts": { "dev": "vite" }, "dependencies": { "react": "^19.0.0" } }

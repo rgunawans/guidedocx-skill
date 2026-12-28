@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "document": {
+    "application_name": "Sample Event Management",
+    "application_version": "2.4.1",
+    "title": "Panduan Pengguna",
+    "revision": "1.0",
+    "date": "28 Desember 2026",
+    "language": "Bahasa Indonesia",
+    "roles": [
+      "Superadmin",
+      "Operator"
+    ],
+    "history": [
+      {
+        "revision": "1.0",
+        "date": "28 Desember 2026",
+        "application_version": "2.4.1",
+        "summary": "Edisi pertama",
+        "author": "Tim dokumentasi"
+      }
+    ],
+    "tagline": "Data peserta dan check-in",
+    "theme": "Emerald Operations",
+    "page_size": "A4"
+  },
+  "chapters": [
+    {
+      "title": "Pendahuluan",
+      "type": "introduction",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Panduan ini menjelaskan cara mengelola data peserta dan mencatat kehadiran dengan kode QR."
+        }
+      ]
+    },
+    {
+      "title": "Peserta",
+      "type": "features",
+      "features": [
+        {
+          "feature_id": "FEATURE-001",
+          "purpose": "Menambah peserta acara.",
+          "access": "Superadmin atau Operator",
+          "how_to_open": "Pilih menu **Event Data**, lalu **Participants**.",
+          "steps": [
+            "Klik **Add Participant**.",
+            "Isi **Full Name** dan **Email Address**.",
+            "Klik **Save Participant**."
+          ],
+          "messages": [
+            {
+              "text": "Full name is required.",
+              "meaning": "Isi nama, lalu simpan lagi."
+            },
+            {
+              "text": "Email address is already registered.",
+              "meaning": "Gunakan alamat lain, atau buka data yang sudah ada."
+            }
+          ],
+          "screenshots": [
+            "SCREEN-001"
+          ],
+          "notes": [
+            "[NEEDS TEAM VERIFICATION] Peran yang boleh menghapus peserta tersimpan di database dan tidak terlihat di source code."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Check-in",
+      "type": "features",
+      "features": [
+        {
+          "feature_id": "FEATURE-002",
+          "purpose": "Mencatat kedatangan peserta.",
+          "how_to_open": "Pilih menu **Event Data**, **Check-in**, lalu **QR Check-in**.",
+          "steps": [
+            "Klik **Scan QR Code**."
+          ],
+          "screenshots": [
+            "SCREEN-002"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Akses per Peran",
+      "type": "roles"
+    }
+  ],
+  "excluded": [
+    {
+      "feature_id": "FEATURE-003",
+      "reason": "Menu ini tidak memiliki halaman"
+    }
+  ]
+}

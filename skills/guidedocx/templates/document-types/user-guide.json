@@ -1,0 +1,69 @@
+{
+  "filename": "USER_GUIDE.docx",
+  "title": {
+    "en": "User Guide",
+    "id": "Panduan Pengguna"
+  },
+  "header": {
+    "en": "END-USER GUIDE",
+    "id": "PANDUAN PENGGUNA"
+  },
+  "audience": "People who use the application in their daily work",
+  "writing": "Direct operational language with the labels of the user interface. No infrastructure, class names, or database terms.",
+  "chapters": [
+    {
+      "type": "introduction",
+      "required": false,
+      "title": {
+        "en": "Introduction",
+        "id": "Pendahuluan"
+      },
+      "use": "What the application is used for"
+    },
+    {
+      "type": "getting_started",
+      "required": false,
+      "title": {
+        "en": "Getting Started",
+        "id": "Memulai"
+      },
+      "use": "Sign-in, main menu, dashboard"
+    },
+    {
+      "type": "features",
+      "required": false,
+      "title": {
+        "en": "(name of the module)",
+        "id": "(nama modul)"
+      },
+      "use": "One chapter per module, in the order of the work"
+    },
+    {
+      "type": "roles",
+      "required": false,
+      "title": {
+        "en": "Access by Role",
+        "id": "Akses per Peran"
+      },
+      "use": "Only with a reliable role matrix"
+    },
+    {
+      "type": "troubleshooting",
+      "required": false,
+      "title": {
+        "en": "Troubleshooting",
+        "id": "Pemecahan Masalah"
+      },
+      "use": "Validation and error messages of the application"
+    },
+    {
+      "type": "support",
+      "required": false,
+      "title": {
+        "en": "Support",
+        "id": "Bantuan"
+      },
+      "use": "Contact details that the user supplied"
+    }
+  ]
+}

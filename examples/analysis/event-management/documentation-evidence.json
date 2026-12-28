@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "features": [
+    {
+      "id": "FEATURE-001",
+      "name": "Participant Management",
+      "description": "List, add, and delete participant records",
+      "status": "STATICALLY_IDENTIFIED",
+      "routes": [
+        "/participants",
+        "/participants/new"
+      ],
+      "navigation": [
+        "Event Data > Participants"
+      ],
+      "sources": [
+        {
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor",
+          "symbol": "ParticipantList",
+          "line_start": 1,
+          "line_end": 30
+        },
+        {
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantEdit.razor"
+        },
+        {
+          "file": "src/Event.Application/ParticipantService.cs",
+          "symbol": "ParticipantService.SaveAsync",
+          "line_start": 3,
+          "line_end": 10
+        }
+      ],
+      "ui_elements": [
+        {
+          "label": "Add Participant",
+          "type": "button",
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor"
+        },
+        {
+          "label": "Delete",
+          "type": "button",
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor"
+        },
+        {
+          "label": "Save Participant",
+          "type": "button",
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantEdit.razor"
+        },
+        {
+          "label": "Full Name",
+          "type": "field",
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantEdit.razor"
+        },
+        {
+          "label": "Email Address",
+          "type": "field",
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantEdit.razor"
+        }
+      ],
+      "validations": [
+        {
+          "message": "Full name is required.",
+          "side": "shared",
+          "file": "src/Event.Domain/Participant.cs"
+        },
+        {
+          "message": "Email address is already registered.",
+          "side": "server",
+          "file": "src/Event.Application/ParticipantService.cs"
+        }
+      ],
+      "messages": [
+        {
+          "message": "Participant deleted",
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor"
+        }
+      ],
+      "permissions": [
+        {
+          "level": "page",
+          "file": "src/Event.Web/Components/Pages/Participants/ParticipantList.razor",
+          "line_start": 2
+        },
+        {
+          "level": "operation",
+          "file": "src/Event.Application/ParticipantService.cs",
+          "line_start": 14
+        }
+      ],
+      "runtime_evidence": [],
+      "gaps": [
+        "Which roles hold participants.delete is stored in the database"
+      ]
+    },
+    {
+      "id": "FEATURE-002",
+      "name": "QR Check-in",
+      "description": "Check in a participant with a QR code",
+      "status": "STATICALLY_IDENTIFIED",
+      "routes": [
+        "/check-in"
+      ],
+      "sources": [
+        {
+          "file": "src/Event.Web/Components/Pages/CheckIn.razor"
+        }
+      ],
+      "ui_elements": [
+        {
+          "label": "Scan QR Code",
+          "type": "button",
+          "file": "src/Event.Web/Components/Pages/CheckIn.razor"
+        }
+      ],
+      "runtime_evidence": []
+    },
+    {
+      "id": "FEATURE-003",
+      "name": "Feedback",
+      "description": "Menu item without a page",
+      "status": "NEEDS_TEAM_VERIFICATION",
+      "sources": [
+        {
+          "file": "src/Event.Web/Components/Layout/NavMenu.razor",
+          "line_start": 17
+        }
+      ],
+      "gaps": [
+        "No page exists for the route feedback"
+      ]
+    }
+  ]
+}

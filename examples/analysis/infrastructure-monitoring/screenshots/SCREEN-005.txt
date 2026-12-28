@@ -1,0 +1,14 @@
+Sample Infrastructure Monitor
+Dashboard
+Servers
+Alerts
+Users
+Settings
+admin
+Users
+User Name	Role	Status	Action
+admin	Administrator	Active	
+Deactivate
+
+operator	Operator	Active	
+Deactivate

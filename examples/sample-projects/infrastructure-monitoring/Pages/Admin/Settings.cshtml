@@ -1,0 +1,27 @@
+@page
+@inject MonitorStore Store
+@{ ViewData["Title"] = "Settings"; }
+@functions {
+    public string? Error { get; set; }
+
+    public IActionResult OnPost(int interval)
+    {
+        if (interval is < 10 or > 3600)
+        {
+            Error = "Enter a check interval from 10 to 3600 seconds.";
+            return Page();
+        }
+        Store.CheckInterval = interval;
+        TempData["Message"] = "The settings were saved.";
+        return RedirectToPage();
+    }
+}
+<form method="post">
+    <label for="interval">Check Interval (seconds)</label>
+    <input id="interval" name="interval" type="number" value="@Store.CheckInterval" />
+    @if (Error is not null)
+    {
+        <p class="field-validation-error" role="alert">@Error</p>
+    }
+    <div><button type="submit">Save Settings</button></div>
+</form>

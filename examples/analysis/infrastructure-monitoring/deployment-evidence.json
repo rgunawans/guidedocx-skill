@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "DEPLOY-001",
+      "topic": "architecture",
+      "statement": "One ASP.NET Core application; data is kept in memory",
+      "status": "STATICALLY_IDENTIFIED",
+      "sources": [
+        {
+          "file": "Program.cs"
+        },
+        {
+          "file": "Data/MonitorStore.cs"
+        }
+      ],
+      "values": []
+    },
+    {
+      "id": "DEPLOY-002",
+      "topic": "prerequisites",
+      "statement": "The image is built with the .NET SDK 10.0 and runs on the ASP.NET Core runtime 10.0",
+      "status": "STATICALLY_IDENTIFIED",
+      "sources": [
+        {
+          "file": "Dockerfile"
+        },
+        {
+          "file": "InfrastructureMonitoring.csproj"
+        }
+      ],
+      "values": [
+        {
+          "value": "mcr.microsoft.com/dotnet/sdk:10.0",
+          "file": "Dockerfile"
+        },
+        {
+          "value": "mcr.microsoft.com/dotnet/aspnet:10.0",
+          "file": "Dockerfile"
+        }
+      ]
+    },
+    {
+      "id": "DEPLOY-003",
+      "topic": "configuration",
+      "statement": "MONITOR_DEMO_PASSWORD must be set before the start",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Program.cs"
+        },
+        {
+          "file": "docs/DEPLOYMENT.md"
+        }
+      ],
+      "values": [
+        {
+          "value": "MONITOR_DEMO_PASSWORD",
+          "file": "Program.cs"
+        },
+        {
+          "value": "MONITOR_DEMO_PASSWORD is not set.",
+          "file": "Program.cs"
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "Without the setting the application stopped with this message"
+        }
+      ]
+    },
+    {
+      "id": "DEPLOY-004",
+      "topic": "installation",
+      "statement": "Container image and its start command",
+      "status": "STATICALLY_IDENTIFIED",
+      "sources": [
+        {
+          "file": "docs/DEPLOYMENT.md"
+        },
+        {
+          "file": "Dockerfile"
+        }
+      ],
+      "values": [
+        {
+          "value": "docker build -t infrastructure-monitor .",
+          "file": "docs/DEPLOYMENT.md"
+        },
+        {
+          "value": "docker run -p 8080:8080 -e MONITOR_DEMO_PASSWORD infrastructure-monitor",
+          "file": "docs/DEPLOYMENT.md"
+        },
+        {
+          "value": "EXPOSE 8080",
+          "file": "Dockerfile"
+        }
+      ]
+    },
+    {
+      "id": "DEPLOY-005",
+      "topic": "logging",
+      "statement": "Health check",
+      "status": "VERIFIED",
+      "sources": [
+        {
+          "file": "Program.cs"
+        },
+        {
+          "file": "docs/DEPLOYMENT.md"
+        }
+      ],
+      "values": [
+        {
+          "value": "/health",
+          "file": "Program.cs"
+        },
+        {
+          "value": "Healthy",
+          "file": "docs/DEPLOYMENT.md"
+        }
+      ],
+      "runtime_evidence": [
+        {
+          "method": "Browser Automation",
+          "date": "2026-12-28",
+          "observation": "GET /health answered Healthy without a sign-in"
+        }
+      ]
+    },
+    {
+      "id": "DEPLOY-006",
+      "topic": "logging",
+      "statement": "Log levels",
+      "status": "STATICALLY_IDENTIFIED",
+      "sources": [
+        {
+          "file": "appsettings.json"
+        }
+      ],
+      "values": [
+        {
+          "value": "Logging",
+          "file": "appsettings.json"
+        },
+        {
+          "value": "LogLevel",
+          "file": "appsettings.json"
+        },
+        {
+          "value": "Information",
+          "file": "appsettings.json"
+        },
+        {
+          "value": "Warning",
+          "file": "appsettings.json"
+        },
+        {
+          "value": "Microsoft.AspNetCore",
+          "file": "appsettings.json"
+        }
+      ]
+    },
+    {
+      "id": "DEPLOY-007",
+      "topic": "backup",
+      "statement": "Servers, alerts, accounts, and settings exist only in memory",
+      "status": "NEEDS_TEAM_VERIFICATION",
+      "sources": [
+        {
+          "file": "Data/MonitorStore.cs"
+        }
+      ],
+      "values": [],
+      "gaps": [
+        "No persistent storage and no backup procedure in the repository"
+      ]
+    }
+  ]
+}

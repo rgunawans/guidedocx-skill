@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Quality checks for the generated guide. Python 3.9+, python-docx; rendering uses what is installed.
+"""Quality checks for the generated documents. Python 3.9+, python-docx; rendering uses what is installed.
 
-  python qa_docx.py <workdir> [--no-render]
+  python qa_docx.py <workdir> [--type user|admin|deployment] [--no-render]
 
 Checks the file, converts it to PDF (Microsoft Word or LibreOffice), renders pages to <workdir>/render
 (PyMuPDF or pdftoppm), and writes <workdir>/analysis/qa-report.json. Tools are detected, never installed.
 Someone still has to look at every page: the result goes into <workdir>/analysis/visual-review.json, which this
-script prepares. Exit 0 READY, 1 NOT READY, 2 NEEDS MANUAL INSPECTION.
+script prepares. An admin or deployment guide has files of its own: render-admin, qa-report.admin.json,
+visual-review.admin.json. Exit 0 READY, 1 NOT READY, 2 NEEDS MANUAL INSPECTION; with several documents the worst counts.
 """
 import argparse
 import os
@@ -22,6 +23,7 @@ from urllib.parse import urlsplit
 
 import build_docx
 import check_analysis as checks
+import guidedocx_config as config
 import guidedocx_tools as tools
 from guidedocx_tools import ToolError, read_json
 from inspect_project import write_json
@@ -200,10 +202,11 @@ def empty_paragraphs(document):
     return problems
 
 
-def typography(document):
+def typography(document, kind="user"):
+    allowed = {document.styles["Normal"].font.name, build_docx.CODE_FONT if kind == "deployment" else None}
     base = document.styles["Normal"].font.name
     paragraphs = [*document.paragraphs, *(p for t in document.tables for row in t.rows for c in row.cells for p in c.paragraphs)]
-    other = sorted({r.font.name for p in paragraphs for r in p.runs if r.font.name and r.font.name != base})
+    other = sorted({r.font.name for p in paragraphs for r in p.runs if r.font.name and r.font.name not in allowed})
     return [("MEDIUM", f"other fonts than {base}: {', '.join(other)}")] if other else []
 
 
@@ -211,9 +214,10 @@ def all_text(document):
     return "\n".join([*(p.text for p in document.paragraphs), *(c.text for t in document.tables for r in t.rows for c in r.cells)])
 
 
-def leftovers(document):
+def leftovers(document, kind="user"):
+    """A deployment guide may name files such as manage.py; the other guides may not."""
     text = all_text(document)
-    found = [checks.SOURCE_NAME.search(text), re.search(r"\*\*|\{\{|\bTODO\b|\bTBD\b|(?i:lorem ipsum)", text)]
+    found = [kind != "deployment" and checks.SOURCE_NAME.search(text), re.search(r"\*\*|\{\{|\bTODO\b|\bTBD\b|(?i:lorem ipsum)", text)]
     return [("MEDIUM", f"internal text in the guide: {m[0]}") for m in found if m]
 
 
@@ -313,8 +317,10 @@ def rendered_layout(pdf, document):
             problems.append(("LOW", f"rendered without {document.styles['Normal'].font.name}; line breaks can differ on other computers"))
         for number, page in enumerate(rendered, 1):
             width, height = page.rect.width, page.rect.height
-            lines = [(tuple(line["bbox"]), " ".join("".join(s["text"] for s in line["spans"]).split()))
-                     for block in page.get_text("dict")["blocks"] for line in block.get("lines", [])]
+            found = [line for block in page.get_text("dict")["blocks"] for line in block.get("lines", [])]
+            lines = [(tuple(line["bbox"]), " ".join("".join(s["text"] for s in line["spans"]).split())) for line in found]
+            # The table of contents repeats the headings in the size of the body text.
+            large = {tuple(line["bbox"]) for line in found if max((s["size"] for s in line["spans"]), default=0) > 11}
             lines = [(box, text) for box, text in lines if text]
             body = [(box, text) for box, text in lines if margin - 2 <= box[1] and box[3] <= height - margin + 2]
             pictures = [tuple(i["bbox"]) for i in page.get_image_info()]
@@ -336,7 +342,7 @@ def rendered_layout(pdf, document):
                     break
             bottom = max([b[3] for b, _ in body] + [p[3] for p in pictures])
             last = max(body, key=lambda item: item[0][3], default=(None, ""))
-            if last[1] in titles and last[0][3] >= bottom:
+            if last[1] in titles and last[0] in large and last[0][3] >= bottom:
                 problems.append(("MEDIUM", f"page {number} ends with the heading \"{last[1]}\""))
             if number < len(rendered) and bottom < height * 0.45:
                 problems.append(("LOW", f"page {number} is more than half empty"))
@@ -371,9 +377,10 @@ def visual_review(path, digest, pages):
 
 # --- Report ----------------------------------------------------------------
 
-def qa(workdir, render=True):
-    state, outline = tools.load_state(workdir), checks.load(workdir, checks.OUTLINE)
-    path = workdir / Path(state["output"]).name
+def qa(workdir, render=True, kind=None):
+    state = tools.load_state(workdir)
+    kind, name = tools.select(state, kind)
+    outline, path = checks.load(workdir, tools.typed(checks.OUTLINE, kind)), workdir / name
     shots = {s["id"]: s for s in (checks.load(workdir, checks.SCREENSHOTS, required=False) or {}).get("screenshots", [])}
     report = []
 
@@ -393,9 +400,9 @@ def qa(workdir, render=True):
         add("Page Numbering", page_numbering(document))
         add("Version and Revision", [("HIGH", p) for p in tools.docx_check(path, info["application_version"], info["revision"])])
         add("Empty Paragraphs", empty_paragraphs(document))
-        add("Typography", typography(document))
-        add("Internal Text", leftovers(document))
-        folder = workdir / "render"
+        add("Typography", typography(document, kind))
+        add("Internal Text", leftovers(document, kind))
+        folder = workdir / tools.typed("render", kind).replace(".", "-")
         pdf, detail = None, "--no-render was used"
         if render:
             for old in folder.glob("*") if folder.is_dir() else ():
@@ -404,44 +411,51 @@ def qa(workdir, render=True):
             folder.mkdir(exist_ok=True)
             pdf, detail = convert(path, folder)
         manual = "Manual inspection required."
-        add("PDF Rendering", [], "PASS" if pdf else "NOT TESTED", detail if pdf else f"{detail}. {manual}")
+        required = state["settings"]["quality.require_pdf_rendering"] and not pdf
+        add("PDF Rendering", [("HIGH", "quality.require_pdf_rendering is set, but no PDF was made")] if required else [],
+            "PASS" if pdf else "FAIL" if required else "NOT TESTED", detail if pdf else f"{detail}. {manual}")
         if pdf and pdf_library():
             add("Rendered Layout", rendered_layout(pdf, document))
         else:
             add("Rendered Layout", [], "NOT TESTED", "needs a PDF and PyMuPDF")
         pages, renderer = rasterize(pdf, folder) if pdf else ([], "no PDF")
         if pages:
-            status, problems, detail = visual_review(workdir / "analysis" / "visual-review.json", tools.sha256(path), len(pages))
+            status, problems, detail = visual_review(workdir / "analysis" / tools.typed("visual-review.json", kind), tools.sha256(path), len(pages))
             add("Visual Inspection", problems, status, detail)
         else:
             add("Visual Inspection", [], "NOT TESTED", f"{renderer}. {manual}")
     severities = {i["severity"] for c in report for i in c["issues"]}
     inspected = report[-1]["check"] == "Visual Inspection" and report[-1]["status"] != "NOT TESTED"
     verdict = "NOT READY" if severities & {"CRITICAL", "HIGH"} else "READY" if inspected else "NEEDS MANUAL INSPECTION"
-    result = {"schema_version": 1, "document": path.name, "sha256": tools.sha256(path) if path.is_file() else None, "verdict": verdict, "checks": report}
-    write_json(workdir / "analysis" / "qa-report.json", result)
+    result = {"schema_version": 1, "document": path.name, "type": kind, "sha256": tools.sha256(path) if path.is_file() else None, "verdict": verdict, "checks": report}
+    write_json(workdir / "analysis" / tools.typed("qa-report.json", kind), result)
     return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("workdir", type=Path)
+    parser.add_argument("--type", choices=config.KINDS, help="check only this document")
     parser.add_argument("--no-render", action="store_true", help="skip the PDF conversion and everything that needs it")
     args = parser.parse_args(argv)
     workdir = args.workdir.resolve()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     os.chdir(Path(__file__).resolve().parent)
-    result = qa(workdir, not args.no_render)
-    print("| QA Check | Status | Detail |\n|---|---|---|")
-    for check in result["checks"]:
-        print(f"| {check['check']} | {check['status']} | {check['detail']} |")
-    for check in result["checks"]:
-        for issue in check["issues"]:
-            print(f"{issue['severity']}  {check['check']}: {issue['text']}")
-    if (workdir / "render").is_dir():
-        print(f"Page images: {workdir / 'render'}")
-    print(f"Verdict: {result['verdict']}")
-    return {"READY": 0, "NOT READY": 1}.get(result["verdict"], 2)
+    verdicts = set()
+    for kind in [args.type] if args.type else tools.load_state(workdir)["outputs"]:
+        result = qa(workdir, not args.no_render, kind)
+        verdicts.add(result["verdict"])
+        print(f"{result['document']}\n| QA Check | Status | Detail |\n|---|---|---|")
+        for check in result["checks"]:
+            print(f"| {check['check']} | {check['status']} | {check['detail']} |")
+        for check in result["checks"]:
+            for issue in check["issues"]:
+                print(f"{issue['severity']}  {check['check']}: {issue['text']}")
+        folder = workdir / tools.typed("render", kind).replace(".", "-")
+        if folder.is_dir():
+            print(f"Page images: {folder}")
+        print(f"Verdict: {result['verdict']}")
+    return 1 if "NOT READY" in verdicts else 0 if verdicts == {"READY"} else 2
 
 
 if __name__ == "__main__":

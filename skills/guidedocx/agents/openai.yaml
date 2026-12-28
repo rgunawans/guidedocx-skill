@@ -1,0 +1,4 @@
+interface:
+  display_name: "GuideDOCX"
+  short_description: "Evidence-based user, admin, and deployment guides in Word format"
+  default_prompt: "Use $guidedocx to generate a user guide for this application."

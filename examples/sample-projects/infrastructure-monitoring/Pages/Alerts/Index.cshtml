@@ -1,0 +1,35 @@
+@page
+@inject MonitorStore Store
+@{ ViewData["Title"] = "Alerts"; }
+@functions {
+    public IActionResult OnPost(int id)
+    {
+        if (id < 0 || id >= Store.Alerts.Count)
+            return NotFound();
+        Store.Alerts[id].Acknowledged = true;
+        TempData["Message"] = "The alert was acknowledged.";
+        return RedirectToPage();
+    }
+}
+<table>
+    <thead><tr><th>Server</th><th>Alert</th><th>Action</th></tr></thead>
+    <tbody>
+    @for (var id = 0; id < Store.Alerts.Count; id++)
+    {
+        <tr>
+            <td>@Store.Alerts[id].Server</td>
+            <td>@Store.Alerts[id].Text</td>
+            <td>
+                @if (Store.Alerts[id].Acknowledged)
+                {
+                    <span>Acknowledged</span>
+                }
+                else
+                {
+                    <form method="post" asp-route-id="@id"><button type="submit">Acknowledge</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

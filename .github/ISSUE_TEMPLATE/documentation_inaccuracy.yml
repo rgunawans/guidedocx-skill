@@ -1,0 +1,29 @@
+name: Wrong statement in a guide or in the documentation
+description: "A generated guide or the documentation of GuideDOCX says something that is not true"
+title: "[Accuracy] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Do not paste source code, documents, or data of your company, and no passwords or tokens.
+  - type: textarea
+    id: statement
+    attributes:
+      label: "What does it say?"
+      description: "Quote the sentence, with invented names if it comes from your application."
+    validations:
+      required: true
+  - type: textarea
+    id: truth
+    attributes:
+      label: "What is true?"
+      description: "What does the application or the script do?"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Where can this be seen?"
+      description: "For a generated guide: the matching entry of documentation-evidence.json, if you still have the analysis folder."
+    validations:
+      required: false

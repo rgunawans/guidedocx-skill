@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "screenshots": [
+    {
+      "id": "SCREEN-001",
+      "feature_id": "FEATURE-001",
+      "title": "Daftar peserta",
+      "placeholder": {
+        "reason": "Aplikasi contoh ini tidak dijalankan",
+        "description": "Buka menu Participants, lalu ambil gambar daftar peserta beserta tombol Add Participant."
+      }
+    },
+    {
+      "id": "SCREEN-002",
+      "feature_id": "FEATURE-002",
+      "title": "QR Check-in",
+      "placeholder": {
+        "reason": "Aplikasi contoh ini tidak dijalankan",
+        "description": "Buka halaman QR Check-in, lalu ambil gambar panel pemindaian."
+      }
+    }
+  ]
+}

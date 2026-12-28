@@ -43,7 +43,8 @@ def matches(name, patterns):
 # --- Files and projects ----------------------------------------------------
 
 def repository_files(root, exclude):
-    """Relative paths that Git does not ignore, without build output, links, or excluded patterns."""
+    """Relative paths that Git does not ignore, without build output, links, or excluded patterns. "legacy/" means that folder at any depth."""
+    exclude = [q for p in exclude for q in ((f"{p}*", f"*/{p}*") if p.endswith("/") else (p,))]
     if tools.git_root(root):
         names = tools.git(root, "ls-files", "-z", "-c", "-o", "--exclude-standard").split("\0")
     else:
@@ -980,10 +981,11 @@ BUILD_FILES = ("*.sln", "*.slnx", "directory.build.*", "dockerfile*", "*compose*
 def inventory(workdir, include=(), exclude=(), previous=None):
     state = tools.load_state(workdir)
     root, target = Path(state["root"]), Path(state["project"])
-    include = [(root / p).resolve() for p in include]
+    include = [(root / p).resolve() for p in (*state["settings"]["analysis.include_folders"], *include)]
+    exclude = [*state["settings"]["analysis.exclude_patterns"], *exclude]
     for folder in include:
         if not folder.is_dir() or root not in (folder, *folder.parents):
-            raise ToolError(f"--include must name a folder inside {root}: {folder}")
+            raise ToolError(f"--include and analysis.include_folders must name a folder inside {root}: {folder}")
     folder = target if target.is_dir() else target.parent
     names = repository_files(root, exclude)
     target, records, folders, outside = select_projects(root, names, target, include)

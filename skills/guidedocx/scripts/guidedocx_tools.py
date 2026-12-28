@@ -5,7 +5,10 @@
   projects <root>                     list documentable apps; exit 2 when the user must choose
   version <project>                   application version declared by the project
   scan <root>                         static list of code that runs on install/build/start, secrets by name only
-  start <project> [--output NAME]     record the state of the repository, create a work directory
+  config <project>                    effective settings; exit 3 when guidedocx.yaml is not valid
+  start <project> [--type TYPE]... [--output NAME]
+                                      record the state of the repository, create a work directory;
+                                      TYPE is user, admin, deployment or all
   copy <workdir>                      copy the repository into <workdir>/app for running or editing
   verify <workdir>                    compare the repository with the recorded state; exit 1 on differences
   cleanup <workdir>                   delete a work directory created by `start`, nothing else; its analysis/ is kept
@@ -29,13 +32,12 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import guidedocx_config as config
+from guidedocx_config import ToolError  # noqa: F401, the other scripts import it from here
+
 NOT_DECLARED = "Not declared in source repository"
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "bin", "obj", ".venv", "venv", "__pycache__", "dist",
              "build", "target", "vendor", ".gradle", ".dart_tool", ".next", ".vs", ".idea"}
-
-
-class ToolError(Exception):
-    pass
 
 
 def read(path):
@@ -376,18 +378,45 @@ def git_state(root):
     }
 
 
-def start(project, output):
+def output_files(folder, settings, output=None, kinds=()):
+    """{document type: target file}. A request on the command line wins over guidedocx.yaml, which wins over the defaults."""
+    if output and (Path(output).name != output or Path(output).suffix.lower() != ".docx"):
+        raise ToolError("--output must be a .docx file name without a folder")
+    if not kinds:
+        wanted = {settings["documentation.default_type"]}
+        if not output:
+            wanted |= {k for k in ("admin", "deployment") if settings[f"documentation.include_{k}_guide"]}
+        kinds = [k for k in config.KINDS if k in wanted]
+    elif "all" in kinds:
+        kinds = config.KINDS
+    kinds = list(dict.fromkeys(kinds))
+    if output and len(kinds) > 1:
+        raise ToolError("--output needs exactly one --type")
+    place, prefix = folder / settings["documentation.output.directory"], settings["documentation.output.filename_prefix"]
+    if folder.resolve() not in (place.resolve(), *place.resolve().parents):
+        raise ToolError(f"documentation.output.directory leaves the project folder: {place}")
+    return {k: place / (output or prefix + config.DOCUMENT_TYPES[k]["filename"]) for k in kinds}
+
+
+def project_settings(project):
+    """(guidedocx.yaml or None, effective settings, names set in the file)."""
+    folder = project if project.is_dir() else project.parent
+    path, values = config.load_config(folder, git_root(folder) or folder)
+    return path, config.effective(values), sorted(values)
+
+
+def start(project, output=None, kinds=()):
     folder = project if project.is_dir() else project.parent
     root = git_root(folder)
     under_git, root = root is not None, root or folder
-    target = folder / output
-    if target.parent != folder or target.suffix.lower() != ".docx":
-        raise ToolError("--output must be a .docx file name without a folder")
+    path, settings, _ = project_settings(project)
+    targets = output_files(folder, settings, output, kinds)
     state = {
         "root": str(root),
         "project": str(project),
-        "output": target.relative_to(root).as_posix(),
-        "output_sha256": sha256(target) if target.is_file() else None,
+        "outputs": {k: {"path": t.relative_to(root).as_posix(), "sha256": sha256(t) if t.is_file() else None} for k, t in targets.items()},
+        "config": str(path) if path else None,
+        "settings": settings,
         "git": git_state(root) if under_git else None,
         "status": git(root, "status", "--porcelain=v1", "-uall").splitlines() if under_git else [],
         "files": snapshot(root),
@@ -406,26 +435,39 @@ def load_state(workdir):
     return state
 
 
+def select(state, kind=None):
+    """(document type, file name in the work directory). Without a type: the first one that was selected at the start."""
+    kind = kind or next(iter(state["outputs"]))
+    if kind not in state["outputs"]:
+        raise ToolError(f"{kind} was not selected at the start; run `start` again with --type {kind}")
+    return kind, Path(state["outputs"][kind]["path"]).name
+
+
+def typed(name, kind):
+    """The user guide keeps the plain name of an analysis file; the other types add theirs before the extension."""
+    return name if kind == "user" else f"{Path(name).stem}.{kind}{Path(name).suffix}"
+
+
 def verify(workdir):
     """(problems, files GuideDOCX may have written). Reports only, never restores."""
     state = load_state(workdir)
     root = Path(state["root"])
     before, after = state["files"], snapshot(root)
-    output = Path(state["output"])
-    kept_copies = output.with_name(f"{output.stem}.rev-*{output.suffix}").as_posix()
+    outputs = {o["path"]: Path(o["path"]) for o in state["outputs"].values()}
+    kept_copies = {name: p.with_name(f"{p.stem}.rev-*{p.suffix}").as_posix() for name, p in outputs.items()}
     problems, written = [], []
     for name in sorted(before.keys() | after.keys()):
         if before.get(name) == after.get(name):
             continue
         change = "missing" if name not in after else "changed" if name in before else "new"
-        if name == state["output"] or (change == "new" and fnmatch.fnmatchcase(name, kept_copies)):
+        if name in outputs or (change == "new" and any(fnmatch.fnmatchcase(name, k) for k in kept_copies.values())):
             written.append(f"{change}: {name}")
         else:
             problems.append(f"{change}: {name}")
-    if state["output_sha256"]:
-        copies = [root / state["output"], *(root / output.parent).glob(Path(kept_copies).name)]
-        if state["output_sha256"] not in {sha256(p) for p in copies if p.is_file()}:
-            problems.append(f"the previous {state['output']} was replaced without keeping a {kept_copies} copy")
+    for name, digest in ((o["path"], o["sha256"]) for o in state["outputs"].values() if o["sha256"]):
+        copies = [root / name, *(root / outputs[name].parent).glob(Path(kept_copies[name]).name)]
+        if digest not in {sha256(p) for p in copies if p.is_file()}:
+            problems.append(f"the previous {name} was replaced without keeping a {kept_copies[name]} copy")
     if state["git"]:
         now = git_state(root)
         problems += [f"Git {key} changed" for key, value in state["git"].items() if now[key] != value]
@@ -530,11 +572,12 @@ def docx_check(path, app_version, revision):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("projects", "version", "scan", "start", "copy", "verify", "cleanup", "docx-revision", "docx-check"):
+    for name in ("projects", "version", "scan", "config", "start", "copy", "verify", "cleanup", "docx-revision", "docx-check"):
         command = commands.add_parser(name)
         command.add_argument("path", type=Path)
         if name == "start":
-            command.add_argument("--output", default="USER_GUIDE.docx")
+            command.add_argument("--output", help="file name for a single document")
+            command.add_argument("--type", action="append", default=[], choices=(*config.KINDS, "all"), help="repeat it for several documents")
         if name == "docx-check":
             command.add_argument("--app-version", required=True)
             command.add_argument("--revision", required=True)
@@ -567,9 +610,20 @@ def main(argv=None):
         for category, name, line, detail in found:
             print(f"[{category}] {name}{f':{line}' if line else ''}  {detail}")
         print(f"{len(found)} finding(s). This list is not proof that running the repository is safe; approval is still required.")
+    elif args.command == "config":
+        source, settings, given = project_settings(path)
+        print(f"Configuration: {source or f'no {config.CONFIG_NAME}, defaults apply'}")
+        for key, value in settings.items():
+            print(f"{key}: {json.dumps(value, ensure_ascii=False)}  ({'file' if key in given else 'default'})")
     elif args.command == "start":
-        workdir, state = start(path, args.output)
+        workdir, state = start(path, args.output, args.type)
         print(f"Work directory: {workdir}")
+        for kind, output in state["outputs"].items():
+            print(f"Document ({kind}): {output['path']}" + (" exists (keep a copy before replacing it)" if output["sha256"] else ""))
+        if state["config"]:
+            print(f"Settings from {state['config']}; an explicit request of the user wins, the safety policy always wins:")
+            for key in project_settings(path)[2]:
+                print(f"  {key}: {json.dumps(state['settings'][key], ensure_ascii=False)}")
         if state["git"]:
             print(f"Branch: {state['git']['branch']}")
             print("User changes to protect:" if state["status"] else "Working tree: clean")
@@ -577,8 +631,6 @@ def main(argv=None):
                 print(f"  {line}")
         else:
             print("Not a Git repository: files are still recorded and compared")
-        if state["output_sha256"]:
-            print(f"Existing guide: {state['output']} (keep a copy before replacing it)")
     elif args.command == "copy":
         app, skipped = copy_repo(path)
         print(f"Isolated copy: {app}")

@@ -1,0 +1,10 @@
+@page
+@inject MonitorStore Store
+@{ ViewData["Title"] = "Dashboard"; }
+<table>
+    <tbody>
+        <tr><th>Servers online</th><td>@Store.Servers.Count(s => s.Status == "Online")</td></tr>
+        <tr><th>Servers offline</th><td>@Store.Servers.Count(s => s.Status == "Offline")</td></tr>
+        <tr><th>Open alerts</th><td>@Store.Alerts.Count(a => !a.Acknowledged)</td></tr>
+    </tbody>
+</table>

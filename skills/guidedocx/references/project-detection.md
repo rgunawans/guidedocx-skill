@@ -22,7 +22,7 @@ It matches patterns; it does not compile. Treat the inventory as a map of where 
 
 ## Projects
 
-Each manifest has a role: `primary` (the selected target), `part of primary` (referenced by it), `other application`, `supporting`, or `test`. Only the first two are scanned. If the application needs another folder, such as an API in a sibling project, add it with `--include <folder relative to the repository>`. Use `--exclude <pattern>` for generated or legacy code. Never document `other application` or `test` projects as part of the guide.
+Each manifest has a role: `primary` (the selected target), `part of primary` (referenced by it), `other application`, `supporting`, or `test`. Only the first two are scanned. If the application needs another folder, such as an API in a sibling project, add it with `--include <folder relative to the repository>`. Use `--exclude <pattern>` for generated or legacy code. Both also exist as settings of the project configuration, which are always applied. Never document `other application` or `test` projects as part of the guide.
 
 Architecture patterns are listed only with the files that show them. Do not add others, and do not describe architecture in the user guide.
 

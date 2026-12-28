@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "roles": [
+    {
+      "name": "Administrator",
+      "sources": [
+        {
+          "file": "Program.cs",
+          "line_start": 15
+        }
+      ]
+    },
+    {
+      "name": "Operator",
+      "sources": [
+        {
+          "file": "Data/MonitorStore.cs",
+          "line_start": 45
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "feature_id": "FEATURE-005",
+      "permissions": [
+        {
+          "role": "Administrator",
+          "menu": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Administrator: menu item shown"
+          },
+          "page": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Administrator: page opened"
+          },
+          "operations": {
+            "edit": {
+              "status": "CONFIRMED_ALLOW",
+              "basis": "RUNTIME",
+              "observation": "Signed in as Administrator: an account was deactivated and activated"
+            }
+          }
+        },
+        {
+          "role": "Operator",
+          "menu": {
+            "status": "CONFIRMED_DENY",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Operator: menu item not shown"
+          },
+          "page": {
+            "status": "CONFIRMED_DENY",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Operator: sent to the sign-in page"
+          },
+          "operations": {
+            "edit": {
+              "status": "NOT_IDENTIFIED"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature_id": "FEATURE-006",
+      "permissions": [
+        {
+          "role": "Administrator",
+          "menu": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Administrator: menu item shown"
+          },
+          "page": {
+            "status": "CONFIRMED_ALLOW",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Administrator: page opened"
+          },
+          "operations": {
+            "edit": {
+              "status": "CONFIRMED_ALLOW",
+              "basis": "RUNTIME",
+              "observation": "Signed in as Administrator: the interval was saved"
+            }
+          }
+        },
+        {
+          "role": "Operator",
+          "menu": {
+            "status": "CONFIRMED_DENY",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Operator: menu item not shown"
+          },
+          "page": {
+            "status": "CONFIRMED_DENY",
+            "basis": "RUNTIME",
+            "observation": "Signed in as Operator: sent to the sign-in page"
+          },
+          "operations": {
+            "edit": {
+              "status": "NOT_IDENTIFIED"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

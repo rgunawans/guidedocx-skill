@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Sample Infrastructure Monitor</title>
+    <link rel="stylesheet" href="~/site.css" />
+</head>
+<body>
+<header>
+    <strong>Sample Infrastructure Monitor</strong>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <nav>
+            <a asp-page="/Index">Dashboard</a>
+            <a asp-page="/Servers/Index">Servers</a>
+            <a asp-page="/Alerts/Index">Alerts</a>
+            @if (User.IsInRole("Administrator"))
+            {
+                <a asp-page="/Admin/Users">Users</a>
+                <a asp-page="/Admin/Settings">Settings</a>
+            }
+        </nav>
+        <span>@User.Identity.Name</span>
+    }
+</header>
+<main>
+    <h1>@ViewData["Title"]</h1>
+    @if (TempData["Message"] is string message)
+    {
+        <p class="message" role="status">@message</p>
+    }
+    @RenderBody()
+</main>
+</body>
+</html>

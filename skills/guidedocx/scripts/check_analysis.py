@@ -4,7 +4,9 @@
   evidence <workdir>      documentation-evidence.json: files, lines, symbols, labels, routes, and statuses
   roles <workdir>         role-permission-matrix.json: every confirmed cell needs evidence of its own level
   screenshots <workdir>   screenshots.json: image, page, and privacy checks; writes the status of each entry
-  outline <workdir>       documentation-outline.json: chapters, steps, and labels against the evidence
+  deployment <workdir>    deployment-evidence.json: every command, port, path, and setting against its source
+  outline <workdir>       documentation-outline.json, and .admin.json or .deployment.json for the other document types:
+                          chapters, steps, and labels against the evidence; several documents also against each other
   all <workdir>           all of the above that exist, in this order
 
 All files are in <workdir>/analysis, images in <workdir>/screenshots. Exit 1 when a check fails.
@@ -18,15 +20,16 @@ import zlib
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import guidedocx_config as config
 import guidedocx_tools as tools
 from guidedocx_tools import ToolError, read, read_json
 from inspect_project import route_pattern, without_comments, write_json
 
-EVIDENCE, ROLES, SCREENSHOTS, OUTLINE = ("documentation-evidence.json", "role-permission-matrix.json", "screenshots.json",
-                                         "documentation-outline.json")
+EVIDENCE, ROLES, SCREENSHOTS, OUTLINE, DEPLOYMENT = ("documentation-evidence.json", "role-permission-matrix.json", "screenshots.json",
+                                                     "documentation-outline.json", "deployment-evidence.json")
 STATUSES = ("VERIFIED", "STATICALLY_IDENTIFIED", "NEEDS_TEAM_VERIFICATION")
 PERMISSIONS = ("CONFIRMED_ALLOW", "CONFIRMED_DENY", "CONDITIONAL", "NOT_IDENTIFIED", "NEEDS_VERIFICATION")
-CHAPTER_TYPES = ("introduction", "getting_started", "features", "roles", "troubleshooting", "support")
+UNCONFIRMED = "[NEEDS TEAM VERIFICATION]"
 BLOCK_TYPES = {"paragraph": "text", "note": "text", "bullets": "items", "steps": "items", "table": "rows", "screenshot": "id"}
 SOURCE_NAME = re.compile(r"(?i)\b[\w/\\.-]+\.(cs|razor|cshtml|csproj|tsx?|jsx?|vue|dart|py|java|kt|php|xaml|sql)\b")
 
@@ -383,12 +386,13 @@ def texts_of(value):
             yield from texts_of(item)
 
 
-def check_outline(outline, evidence, repository, screenshots, matrix):
+def check_document(outline, repository, kind, settings):
+    """Problems of the document block and of everything that every document type has in common."""
     problems, inventory = [], repository.inventory
     document, chapters = outline.get("document") or {}, outline.get("chapters") or []
-    features = {f.get("id"): f for f in evidence.get("features") or []}
-    shots = {s.get("id"): s for s in (screenshots or {}).get("screenshots") or []}
     problems += [f"document.{k} is missing" for k in ("application_name", "application_version", "title", "revision", "date", "language") if not document.get(k)]
+    if settings["project.name"] and document.get("application_name") != settings["project.name"]:
+        problems.append(f"document.application_name must be \"{settings['project.name']}\", the project.name of {config.CONFIG_NAME}")
     # A computed version ($(BuildVersion)) may be resolved by hand, but only from a file that holds the literal value.
     resolved = inventory["application"]["version_notes"] and repository.contains(document.get("version_source"), document.get("application_version"))
     if document.get("application_version") != inventory["application"]["version"] and not resolved:
@@ -399,6 +403,42 @@ def check_outline(outline, evidence, repository, screenshots, matrix):
     if [h.get("revision") for h in history].count(document.get("revision")) != 1:
         problems.append("document.history needs one row for the current revision")
     problems += [f"duplicate chapter {t}" for t in repeated([normal(c.get("title")).casefold() for c in chapters])]
+    template = config.DOCUMENT_TYPES[kind]["chapters"]
+    allowed, blocks = [c["type"] for c in template], {**BLOCK_TYPES, **({"code": "lines"} if kind == "deployment" else {})}
+    for chapter in chapters:
+        title = chapter.get("title") or "?"
+        if chapter.get("type") not in allowed:
+            problems.append(f"{title}: type must be one of {', '.join(allowed)}")
+        for block in chapter.get("body") or []:
+            key = blocks.get(block.get("type"))
+            if not key or not block.get(key):
+                problems.append(f"{title}: body block {block.get('type')} needs {key or 'a type from ' + ', '.join(blocks)}")
+            elif block["type"] == "table" and (not block.get("header") or any(len(r) != len(block["header"]) for r in block["rows"])):
+                problems.append(f"{title}: every table row needs as many cells as the header")
+    present = {c.get("type") for c in chapters}
+    problems += [f"chapter of type {c['type']} is missing" for c in template if c["required"] and c["type"] not in present]
+    return problems
+
+
+def chapter_order(outline, kind):
+    """A recommendation, because an application can have a good reason for another order."""
+    order = [c["type"] for c in config.DOCUMENT_TYPES[kind]["chapters"]]
+    found = [c["type"] for c in outline.get("chapters") or [] if c.get("type") in order]
+    return [] if found == sorted(found, key=order.index) else [f"chapters are not in the usual order: {', '.join(order)}"]
+
+
+def feature_ids(outline):
+    return {i.get("feature_id") for c in outline.get("chapters") or [] for i in c.get("features") or []}
+
+
+def check_outline(outline, evidence, repository, screenshots, matrix, kind="user", others=None):
+    """Problems of a user or admin guide. `others` holds the outlines of the other selected documents."""
+    others = others or {}
+    problems, inventory = [], repository.inventory
+    chapters = outline.get("chapters") or []
+    default_audience = "administrator" if kind == "admin" else "user"
+    features = {f.get("id"): f for f in evidence.get("features") or []}
+    shots = {s.get("id"): s for s in (screenshots or {}).get("screenshots") or []}
     menu_labels = {normal(t) for n in inventory["navigation"] for t in (n["label"], *n.get("parents", []))}
     all_labels = menu_labels | {normal(u.get("label")) for f in features.values() for u in f.get("ui_elements") or []}
     used, used_shots = [], []
@@ -420,30 +460,27 @@ def check_outline(outline, evidence, repository, screenshots, matrix):
             problems.append(f"{where}: screenshot {name} belongs to {shot.get('feature_id')}")
 
     for chapter in chapters:
-        title, kind = chapter.get("title") or "?", chapter.get("type")
-        if kind not in CHAPTER_TYPES:
-            problems.append(f"{title}: type must be one of {', '.join(CHAPTER_TYPES)}")
-        if chapter.get("audience", "user") not in ("user", "administrator"):
+        title, chapter_type, audience = chapter.get("title") or "?", chapter.get("type"), chapter.get("audience", default_audience)
+        if audience not in ("user", "administrator"):
             problems.append(f"{title}: audience must be user or administrator")
-        if kind == "features" and not chapter.get("features"):
+        elif kind == "admin" and audience == "user":
+            problems.append(f"{title}: tasks of ordinary users belong in the user guide")
+        elif kind == "user" and "admin" in others and audience == "administrator":
+            problems.append(f"{title}: administrator tasks belong in the admin guide, which was also selected")
+        if chapter_type == "features" and not chapter.get("features"):
             problems.append(f"{title}: chapter without a feature")
-        if kind != "features" and not chapter.get("features") and not chapter.get("body") and kind != "roles":
+        if chapter_type != "features" and not chapter.get("features") and not chapter.get("body") and chapter_type != "roles":
             problems.append(f"{title}: empty chapter")
-        if kind == "roles" and (matrix is None or decided_share(matrix) < 0.5):
+        if chapter_type == "roles" and (matrix is None or decided_share(matrix) < 0.5):
             problems.append(f"{title}: less than half of the permissions are known; leave the role matrix out")
         for block in chapter.get("body") or []:
-            key = BLOCK_TYPES.get(block.get("type"))
-            if not key or not block.get(key):
-                problems.append(f"{title}: body block {block.get('type')} needs {key or 'a type from ' + ', '.join(BLOCK_TYPES)}")
-            elif block["type"] == "screenshot":
+            if block.get("type") == "screenshot" and block.get("id"):
                 screenshot(title, block["id"])
-            elif block["type"] == "table" and (not block.get("header") or any(len(r) != len(block["header"]) for r in block["rows"])):
-                problems.append(f"{title}: every table row needs as many cells as the header")
         bold_labels(title, chapter.get("body"), all_labels)
         for item in chapter.get("features") or []:
             name = item.get("feature_id")
             feature, where = features.get(name), f"{title} / {name}"
-            used.append((name, chapter.get("audience", "user")))
+            used.append((name, audience))
             if feature is None:
                 problems.append(f"{where}: no evidence for this feature")
                 continue
@@ -452,6 +489,8 @@ def check_outline(outline, evidence, repository, screenshots, matrix):
                     problems.append(f"{where}: {key} is missing")
             if feature.get("status") == "NEEDS_TEAM_VERIFICATION" and not item.get("notes"):
                 problems.append(f"{where}: needs a note, because the feature is not confirmed")
+            if kind == "admin" and not feature.get("permissions") and not any(str(n).startswith(UNCONFIRMED) for n in item.get("notes") or []):
+                problems.append(f"{where}: nothing in the evidence limits this to administrators; add the permission, or a note that starts with {UNCONFIRMED}")
             if item.get("access") and not feature.get("permissions"):
                 problems.append(f"{where}: access needs permissions in the evidence")
             if item.get("expected_result") and feature.get("status") != "VERIFIED":
@@ -471,36 +510,157 @@ def check_outline(outline, evidence, repository, screenshots, matrix):
     problems += [f"{i} appears twice for the same audience" for i in sorted({n for n, a in used if used.count((n, a)) > 1 and n})]
     problems += [f"screenshot {s} is used twice" for s in repeated(used_shots)]
     excluded = {e.get("feature_id"): e.get("reason") for e in outline.get("excluded") or []}
-    for name in features.keys() - {n for n, _ in used}:
+    for name in features.keys() - {n for n, _ in used} - {n for o in others.values() for n in feature_ids(o)}:
         if not excluded.get(name):
             problems.append(f"{name}: neither in a chapter nor in excluded with a reason")
     return sorted(set(problems), key=problems.index)
+
+
+# --- Deployment ------------------------------------------------------------
+
+def check_deployment(data, repository):
+    """Every item comes from the repository or, with supplied_by, from the project owner."""
+    problems, items = [], data.get("items") or []
+    problems += [] if items else ["no items"]
+    problems += [f"duplicate id {i}" for i in repeated([i.get("id") for i in items])]
+    for item in items:
+        name, status, sources = item.get("id", "?"), item.get("status"), item.get("sources") or []
+        problems += [f"{name}: {k} is missing" for k in ("id", "statement") if not item.get(k)]
+        if status not in STATUSES:
+            problems.append(f"{name}: status must be one of {', '.join(STATUSES)}")
+        if status == "VERIFIED" and not item.get("runtime_evidence"):
+            problems.append(f"{name}: VERIFIED needs runtime_evidence; a file alone is STATICALLY_IDENTIFIED")
+        if status == "STATICALLY_IDENTIFIED" and not sources and not item.get("supplied_by"):
+            problems.append(f"{name}: needs a source in the repository, or supplied_by when the project owner gave this information")
+        if status == "NEEDS_TEAM_VERIFICATION" and not item.get("gaps"):
+            problems.append(f"{name}: NEEDS_TEAM_VERIFICATION needs a gap that says what is missing")
+        problems += [f"{name}: {p}" for s in sources for p in repository.source_problems(s)]
+        leaks = secrets_in(item)
+        problems += [f"{name}: contains a {k}; name the setting, never its value" for k in leaks]
+        # The messages below repeat the value, so they must not run for a secret.
+        for value in item.get("values") or [] if not leaks else ():
+            text = value.get("value") if isinstance(value, dict) else None
+            if not text:
+                problems.append(f"{name}: a value needs \"value\" and the \"file\" that holds it")
+            elif not item.get("supplied_by") and not repository.contains(value.get("file"), text):
+                problems.append(f"{name}: value \"{text}\" does not occur in {value.get('file')}")
+    return problems
+
+
+def secrets_in(value):
+    text = "\n".join(texts_of(value))
+    return [kind for kind, rx in SECRETS.items() if rx.search(text)]
+
+
+NUMBERED = re.compile(r"(?i)\bports?\s+(\d{2,5})\b|(?<=[\w\])]):(\d{3,5})\b")
+
+
+def check_deployment_outline(outline, deployment):
+    """Commands, addresses, and ports must be values of the evidence; a chapter without evidence must say so."""
+    items = {i.get("id"): i for i in deployment.get("items") or []}
+    problems, used = [], set()
+    known = {normal(v["value"]) for i in items.values() for v in i.get("values") or [] if isinstance(v, dict) and v.get("value")}
+
+    def supported(text):
+        """The text is a value or a complete part of one: 80 is not a part of 8080."""
+        whole = re.compile(rf"(?<![\w.-]){re.escape(normal(text))}(?![\w-])")
+        return any(whole.search(value) for value in known)
+
+    for chapter in outline.get("chapters") or []:
+        title, cited, body = chapter.get("title") or "?", chapter.get("evidence") or [], chapter.get("body") or []
+        used.update(cited)
+        problems += [f"{title}: {i} is not in {DEPLOYMENT}" for i in cited if i not in items]
+        if chapter.get("features"):
+            problems.append(f"{title}: a deployment guide has no features")
+        if not body:
+            problems.append(f"{title}: empty chapter")
+        notes = [str(b.get("text")) for b in body if b.get("type") == "note"]
+        open_items = not cited or any(items[i].get("status") == "NEEDS_TEAM_VERIFICATION" for i in cited if i in items)
+        if open_items and not any(n.startswith(UNCONFIRMED) for n in notes):
+            problems.append(f"{title}: {'not confirmed' if cited else 'no evidence'}; add a note that starts with {UNCONFIRMED}")
+        for block in body:
+            if block.get("type") == "code":
+                problems += [f"{title}: command \"{line}\" is not in the evidence" for line in block.get("lines") or [] if normal(line) and not supported(line)]
+        for text in texts_of([b for b in body if b.get("type") != "code"]):
+            for value in re.findall(r"`([^`]+)`", text) + re.findall(r"https?://[^\s`)]+", text) + [a or b for a, b in NUMBERED.findall(text)]:
+                if not supported(value.rstrip(".,;")):
+                    problems.append(f"{title}: \"{value}\" is not a value in the evidence")
+        problems += [f"{title}: contains a {k}" for k in secrets_in(body)]
+    excluded = {e.get("evidence_id"): e.get("reason") for e in outline.get("excluded") or []}
+    problems += [f"{i}: neither in a chapter nor in excluded with a reason" for i in items if i not in used and not excluded.get(i)]
+    return sorted(set(problems), key=problems.index)
+
+
+# --- Several documents -----------------------------------------------------
+
+def check_consistency(outlines):
+    """(problems, warnings) between the documents of one run."""
+    problems, warnings, (first, *rest) = [], [], outlines
+    for kind in rest:
+        for key in ("application_name", "application_version", "date", "language"):
+            values = [outlines[k].get("document", {}).get(key) for k in (first, kind)]
+            if values[0] != values[1]:
+                problems.append(f"document.{key} differs: {first} \"{values[0]}\", {kind} \"{values[1]}\"")
+        for key in ("theme", "page_size"):
+            if len({outlines[k].get("document", {}).get(key) for k in (first, kind)}) > 1:
+                warnings.append(f"document.{key} differs between {first} and {kind}; keep that only when the user asked for it")
+    seen = {}
+    if sum(any(c.get("type") == "roles" for c in o.get("chapters") or []) for o in outlines.values()) > 1:
+        problems.append("the role matrix is in two documents; keep it in the admin guide")
+    for kind, outline in outlines.items():
+        chapters = outline.get("chapters") or []
+        long_texts = {normal(t) for t in texts_of([[c.get("body"), c.get("features")] for c in chapters]) if len(normal(t)) >= 80}
+        steps = {(i.get("feature_id"), *map(normal, i.get("steps") or [])) for c in chapters for i in c.get("features") or []}
+        for part in long_texts | steps:
+            if part in seen:
+                shown = f"\"{part[:60]}...\"" if isinstance(part, str) else f"the steps of {part[0]}"
+                problems.append(f"{shown} are in both the {seen[part]} and the {kind} guide; keep them in one and refer to it from the other")
+            seen.setdefault(part, kind)
+    return problems, warnings
+
+
 
 
 # --- Command line ----------------------------------------------------------
 
 def run(workdir, wanted):
     """{check: (problems, warnings)} for the requested checks."""
-    repository = Repository(workdir)
-    evidence = load(workdir, EVIDENCE)
+    repository, state = Repository(workdir), tools.load_state(workdir)
+    kinds = list(state["outputs"])
+    evidence = load(workdir, EVIDENCE, required=kinds != ["deployment"] and wanted != "deployment")
     every, results = wanted == "all", {}
-    if every or wanted == "evidence":
+    if evidence and (every or wanted == "evidence"):
         results["evidence"] = check_evidence(workdir, evidence, repository)
+    evidence = evidence or {}
+    deployment = load(workdir, DEPLOYMENT, required=wanted == "deployment")
+    if deployment and wanted in ("all", "deployment"):
+        results["deployment"] = check_deployment(deployment, repository), []
     matrix = load(workdir, ROLES, required=wanted == "roles")
     if matrix and wanted in ("all", "roles"):
         results["roles"] = check_roles(matrix, evidence, repository), []
     screenshots = load(workdir, SCREENSHOTS, required=wanted == "screenshots")
     if screenshots and wanted in ("all", "screenshots"):
         results["screenshots"] = check_screenshots(workdir, screenshots, evidence)
-    outline = load(workdir, OUTLINE, required=wanted == "outline")
-    if outline and wanted in ("all", "outline"):
-        results["outline"] = check_outline(outline, evidence, repository, screenshots, matrix), []
+    if wanted in ("all", "outline"):
+        found = {k: load(workdir, tools.typed(OUTLINE, k), required=wanted == "outline") for k in kinds}
+        outlines = {k: o for k, o in found.items() if o}
+        if "deployment" in outlines:
+            load(workdir, DEPLOYMENT)
+        for kind, outline in outlines.items():
+            problems = check_document(outline, repository, kind, state["settings"])
+            if kind == "deployment":
+                problems += check_deployment_outline(outline, deployment or {})
+            else:
+                problems += check_outline(outline, evidence, repository, screenshots, matrix, kind, {k: o for k, o in outlines.items() if k != kind})
+            results["outline" if kind == "user" else f"outline ({kind})"] = problems, chapter_order(outline, kind)
+        if len(outlines) > 1:
+            results["consistency"] = check_consistency(outlines)
     return results
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("check", choices=("evidence", "roles", "screenshots", "outline", "all"))
+    parser.add_argument("check", choices=("evidence", "roles", "screenshots", "deployment", "outline", "all"))
     parser.add_argument("workdir", type=Path)
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

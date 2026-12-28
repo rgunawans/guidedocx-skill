@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the user guide from the checked analysis files. Python 3.9+, python-docx.
+"""Builds the selected documents from the checked analysis files. Python 3.9+, python-docx.
 
-  python build_docx.py <workdir>
+  python build_docx.py <workdir> [--type user|admin|deployment]
 
-Reads <workdir>/analysis/documentation-outline.json and writes the document into <workdir>, never into the
-repository. Nothing is written while a check of check_analysis.py fails. Styling follows references/docx-style-spec.md.
+Reads the outline of each document type that was selected at the start and writes the documents into <workdir>, never
+into the repository. Nothing is written while a check of check_analysis.py fails. Colors come from templates/themes,
+titles and page headers from templates/document-types; the layout follows references/docx-style-spec.md.
 """
 import argparse
 import os
@@ -13,6 +14,7 @@ import sys
 from pathlib import Path
 
 import check_analysis as checks
+import guidedocx_config as config
 import guidedocx_tools as tools
 from guidedocx_tools import NOT_DECLARED, ToolError
 
@@ -26,22 +28,16 @@ try:
 except ImportError:
     docx = None
 
-# primary, accent, soft tint, zebra row: the table in references/docx-style-spec.md
-THEMES = {
-    "Corporate Cobalt": ("1E3A8A", "2563EB", "DBEAFE", "F8FAFC"),
-    "Slate & Steel": ("0F172A", "334155", "E2E8F0", "F8FAFC"),
-    "Emerald Operations": ("065F46", "059669", "D1FAE5", "F4FBF8"),
-    "Deep Teal & Cyan": ("115E59", "0D9488", "CCFBF1", "F4FBFB"),
-    "Amber & Charcoal": ("1F2937", "D97706", "FEF3C7", "F9FAFB"),
-}
+# {name: (primary, accent, soft tint, zebra row)}
+THEMES = {t["name"]: tuple(t[c] for c in config.COLORS) for t in config.THEMES.values()}
 CALLOUTS = {"screenshot": ("EFF6FF", "2563EB", "1E3A8A"), "note": ("FFFBEB", "D97706", "92400E"), "support": ("F0FDF4", "16A34A", "166534")}
 PAGE_SIZES = {"Letter": (8.5, 11), "A4": (8.27, 11.69)}
-MARGIN, FONT, TEXT, MUTED = 0.8, "Segoe UI", "1F2937", "64748B"
+MARGIN, FONT, CODE_FONT, TEXT, MUTED = 0.8, "Segoe UI", "Consolas", "1F2937", "64748B"
 LABELS = {
     "en": {
         "application_name": "Application Name", "application_version": "Application Version", "document_title": "Document Title",
         "document_revision": "Document Revision", "document_date": "Document Date", "roles": "Target User Roles", "item": "Item", "value": "Value",
-        "history": "Revision History", "date": "Date", "summary": "Summary of Changes", "author": "Author", "header": "END-USER GUIDE",
+        "history": "Revision History", "date": "Date", "summary": "Summary of Changes", "author": "Author", "contents": "Contents",
         "page": "Page", "of": "of", "purpose": "Purpose", "access": "Required access", "open": "How to open", "steps": "Steps",
         "result": "Expected result", "message": "Message", "meaning": "Meaning and action", "note": "Note", "support": "Support",
         "feature": "Feature", "role": "Role", "menu": "Menu", "page_access": "Page", "data": "Data",
@@ -54,7 +50,7 @@ LABELS = {
     "id": {
         "application_name": "Nama Aplikasi", "application_version": "Versi Aplikasi", "document_title": "Judul Dokumen",
         "document_revision": "Revisi Dokumen", "document_date": "Tanggal Dokumen", "roles": "Peran Pengguna", "item": "Informasi", "value": "Isi",
-        "history": "Riwayat Revisi", "date": "Tanggal", "summary": "Ringkasan Perubahan", "author": "Penyusun", "header": "PANDUAN PENGGUNA",
+        "history": "Riwayat Revisi", "date": "Tanggal", "summary": "Ringkasan Perubahan", "author": "Penyusun", "contents": "Daftar Isi",
         "page": "Halaman", "of": "dari", "purpose": "Tujuan", "access": "Akses yang diperlukan", "open": "Cara membuka", "steps": "Langkah",
         "result": "Hasil yang diharapkan", "message": "Pesan", "meaning": "Arti dan tindakan", "note": "Catatan", "support": "Bantuan",
         "feature": "Fitur", "role": "Peran", "menu": "Menu", "page_access": "Halaman", "data": "Data",
@@ -111,19 +107,19 @@ def field(paragraph, code):
             instruction.text = f" {text} "
 
 
+def bookmark(number):
+    return "_Toc" + number.strip(".").replace(".", "_")
+
+
 class Guide:
-    def __init__(self, outline, screenshots, matrix, evidence, image_folder):
-        self.info = outline["document"]
+    def __init__(self, outline, screenshots, matrix, evidence, image_folder, kind="user", default_theme="corporate-cobalt"):
+        self.info, self.kind = outline["document"], kind
         language = "id" if re.match(r"(?i)(id\b|bahasa|indones)", self.info["language"]) else "en"
-        self.t = {**LABELS[language], **(self.info.get("labels") or {})}
+        self.t = {**LABELS[language], "header": config.DOCUMENT_TYPES[kind]["header"][language], **(self.info.get("labels") or {})}
         self.shots = {s["id"]: s for s in (screenshots or {}).get("screenshots", [])}
         self.matrix, self.images = matrix, image_folder
         self.names = {f["id"]: f["name"] for f in evidence["features"]}
-        theme = self.info.get("theme") or "Corporate Cobalt"
-        custom = re.fullmatch(r"#?([0-9A-Fa-f]{6})", theme)
-        if theme not in THEMES and not custom:
-            raise ToolError(f"unknown theme {theme!r}; use a hex color or one of: {', '.join(THEMES)}")
-        self.primary, self.accent, self.tint, self.zebra = THEMES.get(theme) or (custom[1].upper(), custom[1].upper(), "E2E8F0", "F8FAFC")
+        self.primary, self.accent, self.tint, self.zebra = config.find_theme(self.info.get("theme") or default_theme)
         size = self.info.get("page_size") or "Letter"
         if size not in PAGE_SIZES:
             raise ToolError(f"page_size must be one of: {', '.join(PAGE_SIZES)}")
@@ -136,6 +132,7 @@ class Guide:
         self.styles()
         self.header_footer(section)
         self.cover()
+        self.contents(outline)
         for number, chapter in enumerate(outline["chapters"], 1):
             self.chapter(number, chapter)
         core = self.document.core_properties
@@ -190,10 +187,14 @@ class Guide:
     # --- building blocks
 
     def rich(self, paragraph, text, size=None, color=None, bold=False):
-        for index, piece in enumerate(re.split(r"\*\*(.+?)\*\*", str(text))):
+        """**bold** everywhere; `code` only in a deployment guide, because a user guide may quote a label with backticks."""
+        for piece in re.split(r"(\*\*.+?\*\*|`[^`]+`)" if self.kind == "deployment" else r"(\*\*.+?\*\*)", str(text)):
             if piece:
-                run = paragraph.add_run(piece)
-                run.bold = True if index % 2 or bold else None
+                strong, code = re.fullmatch(r"\*\*(.+)\*\*", piece), self.kind == "deployment" and re.fullmatch(r"`(.+)`", piece)
+                run = paragraph.add_run((strong or code)[1] if strong or code else piece)
+                run.bold = True if strong or bold else None
+                if code:
+                    run.font.name = CODE_FONT
                 if size:
                     run.font.size = Pt(size)
                 if color:
@@ -253,6 +254,20 @@ class Guide:
         body = cell.add_paragraph()
         body.paragraph_format.space_after = Pt(0)
         self.rich(body, text, 9.5)
+        self.gap()
+
+    def code(self, lines):
+        table = self.grid(1, [1])
+        borders(table, left=(24, self.accent))
+        child(table.rows[0]._tr.get_or_add_trPr(), "w:cantSplit")
+        cell = table.cell(0, 0)
+        shade(cell, "F1F5F9")
+        padding(cell, 90, 160)
+        for index, line in enumerate(lines):
+            paragraph = cell.add_paragraph() if index else cell.paragraphs[0]
+            paragraph.paragraph_format.space_after = Pt(0)
+            run = paragraph.add_run(line)
+            run.font.name, run.font.size = CODE_FONT, Pt(9)
         self.gap()
 
     def numbered(self, items):
@@ -330,8 +345,43 @@ class Guide:
                    [(h["revision"], h.get("date", "-"), h.get("application_version", "-"), h.get("summary", "-"), h.get("author", "-"))
                     for h in info["history"]], [1.4, 1.9, 1.8, 2.8, 2.1])
 
+    def feature_title(self, item):
+        return item.get("title") or self.names[item["feature_id"]]
+
+    def contents(self, outline):
+        """A Word table of contents with links. It has no page numbers (\\n), because only Word knows them and old ones would mislead."""
+        entries = []
+        for number, chapter in enumerate(outline["chapters"], 1):
+            entries.append((f"{number}.", chapter["title"], 0))
+            entries += [(f"{number}.{i}", self.feature_title(f), 0.3) for i, f in enumerate(chapter.get("features") or [], 1)]
+        self.rich(self.document.add_paragraph(), self.t["contents"], 11.5, "0F172A", bold=True).paragraph_format.keep_with_next = True
+        for index, (number, title, indent) in enumerate(entries):
+            paragraph = self.document.add_paragraph()
+            form = paragraph.paragraph_format
+            form.space_after, form.left_indent = Pt(1), Inches(indent)
+            form.tab_stops.add_tab_stop(Inches(indent + 0.35))
+            if index == 0:
+                child(paragraph.add_run()._r, "w:fldChar", fldCharType="begin")
+                code = child(paragraph.add_run()._r, "w:instrText")
+                code.set(qn("xml:space"), "preserve")
+                code.text = ' TOC \\o "1-2" \\n \\h '
+                child(paragraph.add_run()._r, "w:fldChar", fldCharType="separate")
+            run = paragraph.add_run(f"{number}\t{title}")
+            child(paragraph._p, "w:hyperlink", anchor=bookmark(number), history=1).append(run._r)
+            if index == len(entries) - 1:
+                child(paragraph.add_run()._r, "w:fldChar", fldCharType="end")
+
+    def heading(self, number, title, level):
+        paragraph = self.document.add_heading(f"{number} {title}", level)
+        self.bookmarks = getattr(self, "bookmarks", 0) + 1
+        start = OxmlElement("w:bookmarkStart")
+        start.set(qn("w:id"), str(self.bookmarks))
+        start.set(qn("w:name"), bookmark(number))
+        paragraph.runs[0]._r.addprevious(start)
+        child(paragraph._p, "w:bookmarkEnd", id=self.bookmarks)
+
     def chapter(self, number, chapter):
-        self.document.add_heading(f"{number}. {chapter['title']}", 1)
+        self.heading(f"{number}.", chapter["title"], 1)
         for block in chapter.get("body") or []:
             kind = block["type"]
             if kind == "paragraph":
@@ -341,6 +391,8 @@ class Guide:
                 self.callout("support" if support else "note", block.get("title") or self.t["support" if support else "note"], block["text"])
             elif kind == "steps":
                 self.numbered(block["items"])
+            elif kind == "code":
+                self.code(block["lines"])
             elif kind == "bullets":
                 for item in block["items"]:
                     self.rich(self.document.add_paragraph(style="List Bullet"), item)
@@ -355,7 +407,7 @@ class Guide:
 
     def feature(self, number, item):
         t = self.t
-        self.document.add_heading(f"{number} {item.get('title') or self.names[item['feature_id']]}", 2)
+        self.heading(number, self.feature_title(item), 2)
         for key, label in (("purpose", "purpose"), ("access", "access"), ("how_to_open", "open")):
             if item.get(key):
                 self.paragraph(item[key], t[label])
@@ -402,18 +454,21 @@ class Guide:
         self.callout("note", t["note"], t["mixed_note" if tested else "static_note"])
 
 
-def build(workdir):
+def build(workdir, kind=None):
+    """Path of the document of one type; without a type, of the first one that was selected."""
     if docx is None:
         raise ToolError("python-docx is not installed; ask the user before installing it")
     state = tools.load_state(workdir)
-    outline = checks.load(workdir, checks.OUTLINE)
+    kind, name = tools.select(state, kind)
+    outline = checks.load(workdir, tools.typed(checks.OUTLINE, kind))
     results = checks.run(workdir, "all")
     problems = [f"{name}: {text}" for name, (found, _) in results.items() for text in found]
     if problems:
         raise ToolError("the analysis files are not consistent, no document was written:\n  " + "\n  ".join(problems))
     guide = Guide(outline, checks.load(workdir, checks.SCREENSHOTS, required=False), checks.load(workdir, checks.ROLES, required=False),
-                  checks.load(workdir, checks.EVIDENCE), workdir / "screenshots")
-    path = workdir / Path(state["output"]).name
+                  checks.load(workdir, checks.EVIDENCE, required=kind != "deployment") or {"features": []}, workdir / "screenshots",
+                  kind, state["settings"]["documentation.theme"])
+    path = workdir / name
     guide.document.save(str(path))
     return path
 
@@ -421,10 +476,13 @@ def build(workdir):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("workdir", type=Path)
-    workdir = parser.parse_args(argv).workdir.resolve()
+    parser.add_argument("--type", choices=config.KINDS, help="build only this document")
+    args = parser.parse_args(argv)
+    workdir = args.workdir.resolve()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     os.chdir(Path(__file__).resolve().parent)
-    print(f"Document: {build(workdir)}")
+    for kind in [args.type] if args.type else tools.load_state(workdir)["outputs"]:
+        print(f"Document: {build(workdir, kind)}")
     return 0
 
 

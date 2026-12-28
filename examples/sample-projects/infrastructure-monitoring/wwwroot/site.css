@@ -1,0 +1,13 @@
+body { margin: 0; font: 16px/1.5 "Segoe UI", sans-serif; color: #1f2937; background: #fff; }
+header { display: flex; gap: 32px; align-items: center; padding: 14px 32px; background: #1f2937; color: #fff; }
+nav { display: flex; gap: 20px; flex: 1; }
+nav a { color: #fff; }
+main { padding: 24px 32px; max-width: 960px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #d1d5db; }
+label { display: block; margin: 14px 0 4px; font-weight: 600; }
+input { font: inherit; padding: 8px; width: 320px; border: 1px solid #6b7280; }
+button, .button { display: inline-block; font: inherit; padding: 8px 16px; margin: 16px 0; border: 1px solid #1f2937; background: #1f2937; color: #fff; text-decoration: none; }
+td button { margin: 0; }
+.message { padding: 10px 14px; background: #ecfdf5; border-left: 4px solid #047857; }
+.field-validation-error { color: #b91c1c; }

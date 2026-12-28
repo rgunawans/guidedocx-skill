@@ -48,6 +48,8 @@ Paths are relative to the repository root. Labels and messages are quoted exactl
 
 ## 3. `analysis/documentation-outline.json`
 
+This section describes the user guide. The admin guide uses the same format in its own file, the deployment guide a different one: see `document-types.md`.
+
 The outline is the only input for the document. Choose chapters from the features, not from a template:
 
 - Keep an introduction and a getting-started chapter (`introduction`, `getting_started`) where the application has something to say there, such as sign-in or the main menu.
@@ -82,6 +84,7 @@ The outline is the only input for the document. Choose chapters from the feature
 - `**bold**` is for exact UI labels only, and each one must be in the evidence of the feature or in the menu. A translation goes in parentheses outside the bold text.
 - `access` needs `permissions` in the evidence. `expected_result` needs a `VERIFIED` feature; otherwise quote the application's own message under `messages`.
 - A `NEEDS_TEAM_VERIFICATION` feature is left out, or included with a note that starts with `[NEEDS TEAM VERIFICATION]`.
+- A theme that is left out comes from the project configuration, or is Corporate Cobalt.
 - Fixed labels exist in English and Indonesian. For another language translate all of them in `document.labels`; the keys are in `LABELS` in `build_docx.py`.
 - `page_size` is `Letter` or `A4`.
 - `application_version` is the detected value. Only when the tool printed a `Note` about a value that is not literal may it differ; then `document.version_source` names the file that holds the literal value.

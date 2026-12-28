@@ -1,10 +1,10 @@
 # DOCX Visual Themes & Layout Specification
 
-`scripts/build_docx.py` applies these rules when it generates `USER_GUIDE.docx`. Change a rule here and in the script together.
+`scripts/build_docx.py` applies these rules to every document type. The layout is the same for all themes and lives in the script; change a rule here and there together. A theme is only a set of colors, in `templates/themes/<id>.json`, and the title and page header of a document type are in `templates/document-types/`.
 
 ## 1. Curated Word Color Themes
 
-Use **Corporate Cobalt** unless the user names another theme or a custom hex color. The "Best For" column helps when the user asks for a recommendation; never pick a theme from it on your own. Do not mix palettes within the same document.
+Use **Corporate Cobalt** unless the user names another theme or a custom hex color. The "Best For" column helps when the user asks for a recommendation; never pick a theme from it on your own. Do not mix palettes within the same document. Names are matched without regard to case, as `Slate & Steel` or `slate-and-steel`; "Technical Slate" is an alias of Slate & Steel. For another unknown name, tell the user which five exist.
 
 | Theme Name | Best For | Primary (`Banner / H1 / Table Header`) | Accent (`Borders / Sub-accents`) | Subtitle / Soft Tint | Zebra Row Fill |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -30,6 +30,8 @@ Use **Corporate Cobalt** unless the user names another theme or a custom hex col
 - **Section Headings**:
   - `H1`: `14 pt` bold **Primary** color with a crisp bottom paragraph border (`sz="8"`, **Primary** color) and `keep_with_next = True`.
   - `H2`: `11.5 pt` bold `#0F172A` with `keep_with_next = True`.
+- **Contents**: below the Revision History, a native Word table of contents of `H1` and `H2` with links. It has no page numbers, because they are only known after rendering; in Word, insert a new table of contents to add them.
+- **Commands** (deployment guide only): `Consolas` `9 pt` on `#F1F5F9` with an **Accent** left border; values inside text use `Consolas` too.
 - **Tables (Document Control, Role Matrix, FAQ)**:
   - Header row shaded with **Primary** color, bold `#FFFFFF` text (`9.5 pt`), `repeatHeader` enabled so headers repeat across page breaks.
   - Body rows alternating `#FFFFFF` and **Zebra Row Fill**, subtle horizontal borders (`#E2E8F0`, `sz="4"`), vertical borders omitted for a modern clean look, and cell padding (`top/bottom: 75 dxa`, `left/right: 110 dxa`).
@@ -48,7 +50,7 @@ Use **Corporate Cobalt** unless the user names another theme or a custom hex col
 
 ## 4. Headers & Footers
 
-- **Header**: Right-aligned `8.5 pt` `#64748B` text showing `<APPLICATION NAME> — END-USER GUIDE` (suppressed on page 1 via `different_first_page_header_footer = True`).
+- **Header**: Right-aligned `8.5 pt` `#64748B` text showing `<APPLICATION NAME> — END-USER GUIDE`, `ADMINISTRATOR GUIDE`, or `DEPLOYMENT GUIDE` (suppressed on page 1 via `different_first_page_header_footer = True`).
 - **Footer**: Centered `8.5 pt` `#64748B` text displaying `Application Version <X.Y.Z>  •  Document Revision <N.N>  •  Page X of Y` using native Word XML `PAGE` and `NUMPAGES` fields. When the application version is not declared, omit that part and show `Document Revision <N.N>  •  Page X of Y`.
 
 ---
@@ -63,7 +65,7 @@ Use **Corporate Cobalt** unless the user names another theme or a custom hex col
 | :--- | :--- |
 | Application Name | from the project manifest or UI |
 | Application Version | detected value, or `Not declared in source repository` |
-| Document Title | User Guide |
+| Document Title | User Guide, Administrator Guide, or Deployment Guide |
 | Document Revision | `1.0` for a new guide |
 | Document Date | generation date, e.g. `28 December 2026` |
 | Target User Roles | roles found in the code |

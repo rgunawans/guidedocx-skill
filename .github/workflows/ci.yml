@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}, ${{ matrix.packages }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.9", packages: "python-docx==1.1.0" }
+          - { os: ubuntu-latest, python: "3.14", packages: "-r requirements-dev.txt" }
+          - { os: windows-latest, python: "3.12", packages: "-r requirements-dev.txt" }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ${{ matrix.packages }}
+      - name: Syntax
+        run: python -W error -m compileall -q skills tests examples/build_samples.py
+      - name: Tests
+        # On a tag, tests/test_repository.py also compares it with the version.
+        run: python -m unittest discover tests -v
+
+  samples:
+    name: Sample documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      # No renderer here: this checks the files, not how the pages look.
+      - run: python examples/build_samples.py --output output
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sample-documents
+          path: output
+
+  install:
+    name: Installation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install into an empty project and compare
+        run: |
+          mkdir "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/project"
+          npx -y skills@1.12.2 add "$GITHUB_WORKSPACE" -a claude-code -a codex -y --copy
+          diff -r "$GITHUB_WORKSPACE/skills/guidedocx" .claude/skills/guidedocx
+          diff -r "$GITHUB_WORKSPACE/skills/guidedocx" .agents/skills/guidedocx
+          python3 .claude/skills/guidedocx/scripts/guidedocx_tools.py projects "$GITHUB_WORKSPACE/examples/sample-projects/infrastructure-monitoring"
